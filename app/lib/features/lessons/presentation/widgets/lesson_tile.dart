@@ -1,0 +1,71 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../../core/theme/app_palette.dart';
+import '../../../../l10n/gen/app_localizations.dart';
+import '../../../downloads/presentation/widgets/download_button.dart';
+import '../../../player/presentation/pages/lesson_page.dart';
+import '../../../player/presentation/player_providers.dart';
+import '../../../progress/presentation/progress_providers.dart';
+import '../../domain/entities/lesson.dart';
+import 'number_tile.dart';
+
+class LessonTile extends ConsumerWidget {
+  const LessonTile({super.key, required this.lesson});
+
+  final Lesson lesson;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = AppLocalizations.of(context);
+    final p = AppPalette.of(context);
+    final done = ref.watch(progressProvider.select((s) => s.completed.contains(lesson.id)));
+    final listened = ref.watch(progressProvider.select((s) => s.positionOf(lesson.id)));
+    final current = ref.watch(playerProvider.select((s) => s.lesson == lesson));
+    final fraction = (listened.inSeconds / lesson.duration.inSeconds).clamp(0.0, 1.0);
+    final meta = '${t.pageN(lesson.printedStartPage)} · ${t.minutes(lesson.duration.inMinutes)}';
+
+    return InkWell(
+      onTap: () => LessonPage.open(context, lesson.id),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 6, 10),
+        child: Row(
+          children: [
+            NumberTile(
+              number: lesson.number,
+              state: done
+                  ? NumberTileState.completed
+                  : current
+                  ? NumberTileState.current
+                  : NumberTileState.upcoming,
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    t.lessonN(lesson.number),
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: p.title),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(meta, maxLines: 1, style: TextStyle(fontSize: 12, color: p.muted)),
+                  if (fraction >= 0.01 && !done)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: LinearProgressIndicator(
+                        value: fraction,
+                        minHeight: 3,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            DownloadButton(lesson: lesson),
+          ],
+        ),
+      ),
+    );
+  }
+}

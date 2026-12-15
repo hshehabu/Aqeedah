@@ -1,0 +1,49 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:just_audio_background/just_audio_background.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'app/app.dart';
+import 'core/storage/preferences_provider.dart';
+import 'features/lessons/data/datasources/lessons_asset_data_source.dart';
+import 'features/lessons/data/repositories/lessons_repository_impl.dart';
+import 'features/lessons/presentation/providers/lessons_providers.dart';
+import 'features/player/presentation/widgets/kitab_view.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // All needed before the first frame, and none waits for another: background playback +
+  // lock-screen controls (must precede any AudioPlayer), the preferences (theme, language,
+  // progress), and the bundled lesson catalogue.
+  final lessons = LessonsRepositoryImpl(const LessonsAssetDataSource());
+  final (_, preferences, _) = await (
+    JustAudioBackground.init(
+      androidNotificationChannelId: 'com.muhammedzain.aqeedah.audio',
+      androidNotificationChannelName: 'Dars playback',
+      androidNotificationOngoing: true,
+    ),
+    SharedPreferencesWithCache.create(cacheOptions: const SharedPreferencesWithCacheOptions()),
+    lessons.all(), // so the first frame shows the list, not a spinner
+  ).wait;
+
+  runApp(
+    ProviderScope(
+      overrides: [
+        preferencesProvider.overrideWithValue(preferences),
+        lessonsRepositoryProvider.overrideWithValue(lessons),
+      ],
+      child: const AqeedahApp(),
+    ),
+  );
+
+  // The kitab last listened to, once the home page has settled, so continuing opens
+  // straight on its page. (The others are opened when their list is shown.)
+  final last = preferences.getInt('progress.last.v1');
+  if (last == null) return;
+  final kitab = (await lessons.kutub()).where((k) => k.number == last ~/ 1000).firstOrNull;
+  if (kitab == null) return;
+  WidgetsBinding.instance.addPostFrameCallback(
+    (_) => Future.delayed(const Duration(milliseconds: 500), () => warmUpKitab(kitab)),
+  );
+}

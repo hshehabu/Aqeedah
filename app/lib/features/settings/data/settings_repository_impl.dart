@@ -1,0 +1,30 @@
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../domain/entities/app_settings.dart';
+import '../domain/repositories/settings_repository.dart';
+
+class SettingsRepositoryImpl implements SettingsRepository {
+  const SettingsRepositoryImpl(this._prefs);
+
+  final SharedPreferencesWithCache _prefs;
+  static const _kTheme = 'settings.theme.v1';
+  static const _kLanguage = 'settings.language.v1';
+  static const _kSpeed = 'settings.speed.v1';
+
+  @override
+  AppSettings load() {
+    final language = _prefs.getString(_kLanguage);
+    return AppSettings(
+      theme: ThemePreference.values.asNameMap()[_prefs.getString(_kTheme)] ?? ThemePreference.system,
+      languageCode: AppSettings.supportedLanguages.contains(language) ? language : null,
+      speed: _prefs.getDouble(_kSpeed) ?? 1.0,
+    );
+  }
+
+  @override
+  Future<void> save(AppSettings s) async {
+    await _prefs.setString(_kTheme, s.theme.name);
+    s.languageCode == null ? await _prefs.remove(_kLanguage) : await _prefs.setString(_kLanguage, s.languageCode!);
+    await _prefs.setDouble(_kSpeed, s.speed);
+  }
+}
