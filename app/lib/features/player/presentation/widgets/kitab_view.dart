@@ -6,6 +6,7 @@ import 'package:pdfrx/pdfrx.dart';
 import '../../../../core/theme/app_palette.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../../lessons/domain/entities/kitab.dart';
+import 'kitab_ref.dart';
 
 /// One document per kitab, never released: opening a scan takes a moment, so each is
 /// opened once and reused by all its lessons.
@@ -15,7 +16,7 @@ import '../../../lessons/domain/entities/kitab.dart';
 final _refs = <String, PdfDocumentRef>{};
 
 PdfDocumentRef kitabDocument(Kitab kitab) => _refs.putIfAbsent(kitab.asset, () {
-  final ref = PdfDocumentRefAsset(kitab.asset, autoDispose: false, useProgressiveLoading: false);
+  final ref = KitabRef(kitab.asset);
   // The permanent listener matters: pdfrx forgets the document when the last listener
   // leaves, even with autoDispose off.
   ref.resolveListenable()

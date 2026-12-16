@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/config/app_config.dart';
 import '../../../../core/theme/app_palette.dart';
+import '../../../../core/widgets/list_end.dart';
 import '../../../../core/widgets/sheikh_logo.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../../player/presentation/player_providers.dart';
@@ -27,7 +28,7 @@ class HomePage extends ConsumerWidget {
     final books = ref.watch(kitabLessonsProvider);
 
     return Scaffold(
-      bottomNavigationBar: const MiniPlayer(),
+      bottomNavigationBar: loaded ? const MiniPlayer() : null,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -51,7 +52,7 @@ class HomePage extends ConsumerWidget {
                             sliver: SliverToBoxAdapter(child: ContinueCard(lesson: last)),
                           ),
                         SliverPadding(
-                          padding: const EdgeInsets.fromLTRB(_side, 8, _side, 24),
+                          padding: const EdgeInsets.fromLTRB(_side, 8, _side, 0),
                           sliver: SliverGrid.builder(
                             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                               crossAxisCount: columns,
@@ -63,6 +64,7 @@ class HomePage extends ConsumerWidget {
                             itemBuilder: (_, i) => KitabCard(book: books[i]),
                           ),
                         ),
+                        const SliverToBoxAdapter(child: ListEnd()),
                       ],
                     );
                   },

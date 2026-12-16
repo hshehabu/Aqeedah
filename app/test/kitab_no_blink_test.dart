@@ -76,7 +76,10 @@ void main() {
     // Opened ahead of time, as main() does after the home page.
     await tester.runAsync(() async {
       warmUpKitab(_kitab);
-      await Future<void>.delayed(const Duration(seconds: 5));
+      final opened = kitabDocument(_kitab).resolveListenable();
+      while (opened.document == null) {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      }
     });
 
     for (final size in const [Size(800, 1700), Size(1700, 800)]) {
