@@ -10,7 +10,7 @@ Kitab kitabFromJson(Map<String, dynamic> j) => Kitab(
   pageOffset: j['pageOffset'] as int? ?? 0,
 );
 
-/// {"kitab":6,"n":14,"file":"ubudiyyah/014.mp3","dur":2720,"bytes":6439381,"page":72}
+/// {"kitab":6,"n":14,"file":"ubudiyyah/014.mp3","dur":2720,"bytes":6439381,"page":72,"to":75}
 Lesson lessonFromJson(Map<String, dynamic> j, Map<int, Kitab> kutub) => Lesson(
   kitab: kutub[j['kitab'] as int]!,
   number: j['n'] as int,
@@ -18,4 +18,5 @@ Lesson lessonFromJson(Map<String, dynamic> j, Map<int, Kitab> kutub) => Lesson(
   duration: Duration(seconds: j['dur'] as int),
   sizeBytes: j['bytes'] as int,
   startPage: j['page'] as int,
+  lastPage: j['to'] as int?,
 );

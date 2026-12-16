@@ -9,7 +9,7 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
-  String get appTitle => 'دروس العقيدة';
+  String get appTitle => 'አቂዳ | عقيدة';
 
   @override
   String get teacher => 'الشيخ محمد زين بن آدم الحبشي';
@@ -63,6 +63,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get retry => 'إعادة المحاولة';
+
+  @override
+  String get repeatOff => 'بدون تكرار';
+
+  @override
+  String get repeatAll => 'تكرار الكل';
+
+  @override
+  String get repeatOne => 'تكرار الدرس';
+
+  @override
+  String get fullKitab => 'الكتاب كاملًا';
 
   @override
   String get speed => 'السرعة';
@@ -143,10 +155,4 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get resumeDownload => 'استئناف';
-
-  @override
-  String get downloading => 'جارٍ التحميل';
-
-  @override
-  String get downloadPaused => 'التحميل متوقف';
 }

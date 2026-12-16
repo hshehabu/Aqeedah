@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio_background/just_audio_background.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app/app.dart';
+import 'core/config/audio_hosts.dart';
 import 'core/storage/preferences_provider.dart';
 import 'features/lessons/data/datasources/lessons_asset_data_source.dart';
 import 'features/lessons/data/repositories/lessons_repository_impl.dart';
@@ -27,15 +30,18 @@ Future<void> main() async {
     lessons.all(), // so the first frame shows the list, not a spinner
   ).wait;
 
+  final hosts = AudioHosts(preferences);
   runApp(
     ProviderScope(
       overrides: [
+        audioHostsProvider.overrideWithValue(hosts),
         preferencesProvider.overrideWithValue(preferences),
         lessonsRepositoryProvider.overrideWithValue(lessons),
       ],
       child: const AqeedahApp(),
     ),
   );
+  unawaited(hosts.refresh()); // the remembered addresses are used meanwhile
 
   // The kitab last listened to, once the home page has settled, so continuing opens
   // straight on its page. (The others are opened when their list is shown.)

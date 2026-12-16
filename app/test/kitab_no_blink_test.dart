@@ -8,6 +8,7 @@ import 'package:aqeedah/app/theme/app_theme.dart';
 import 'package:aqeedah/core/storage/preferences_provider.dart';
 import 'package:aqeedah/features/downloads/domain/entities/download_status.dart';
 import 'package:aqeedah/features/downloads/presentation/downloads_providers.dart';
+import 'package:aqeedah/features/lessons/domain/entities/kitab.dart';
 import 'package:aqeedah/features/lessons/domain/entities/lesson.dart';
 import 'package:aqeedah/features/lessons/presentation/providers/lessons_providers.dart';
 import 'package:aqeedah/features/player/domain/entities/playback.dart';
@@ -19,14 +20,15 @@ import 'package:aqeedah/features/player/presentation/widgets/player_panel.dart';
 import 'package:aqeedah/l10n/gen/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+const _kitab = Kitab(number: 0, id: 'ubudiyyah', title: 'العبودية');
+
 Lesson _lesson(int n, int page) => Lesson(
+  kitab: _kitab,
   number: n,
   audioFile: '$n.mp4',
   duration: const Duration(minutes: 40),
   sizeBytes: 100,
   startPage: page,
-  startPageVerified: false,
-  babs: const [1],
 );
 
 final _before = _lesson(1, 40), _opened = _lesson(2, 90);
@@ -73,7 +75,7 @@ void main() {
 
     // Opened ahead of time, as main() does after the home page.
     await tester.runAsync(() async {
-      warmUpKitab();
+      warmUpKitab(_kitab);
       await Future<void>.delayed(const Duration(seconds: 5));
     });
 
@@ -100,13 +102,14 @@ void main() {
             theme: AppTheme.light(),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
-            home: const LessonPage(lessonNumber: 2),
+            home: const LessonPage(lessonId: 2),
           ),
         ),
       );
 
+      final scan = find.descendant(of: find.byType(KitabView), matching: find.byType(RawImage));
       ui.Image? drawn() {
-        final images = tester.widgetList<RawImage>(find.byType(RawImage));
+        final images = tester.widgetList<RawImage>(scan);
         return images.isEmpty ? null : images.first.image;
       }
 
@@ -121,7 +124,7 @@ void main() {
       final image = drawn();
       expect(image, isNotNull);
 
-      Rect page() => tester.getRect(find.byType(RawImage).first);
+      Rect page() => tester.getRect(scan.first);
       final normal = page();
       final panel = tester.getRect(find.byType(PlayerPanel));
       expect(panel.bottom, size.height / 2);

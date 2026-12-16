@@ -9,7 +9,7 @@ class AppLocalizationsAm extends AppLocalizations {
   AppLocalizationsAm([String locale = 'am']) : super(locale);
 
   @override
-  String get appTitle => 'ዓቂዳ';
+  String get appTitle => 'አቂዳ | عقيدة';
 
   @override
   String get teacher => 'ሸይኽ ሙሐመድ ዘይን ኣደም';
@@ -62,6 +62,18 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get retry => 'እንደገና ሞክር';
+
+  @override
+  String get repeatOff => 'መድገም ጠፍቷል';
+
+  @override
+  String get repeatAll => 'ሁሉንም ድገም';
+
+  @override
+  String get repeatOne => 'ይህን ክፍል ድገም';
+
+  @override
+  String get fullKitab => 'ሙሉ ኪታቡ';
 
   @override
   String get speed => 'ፍጥነት';
@@ -142,10 +154,4 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get resumeDownload => 'ቀጥል';
-
-  @override
-  String get downloading => 'እየወረደ ነው';
-
-  @override
-  String get downloadPaused => 'ማውረዱ ቆሟል';
 }

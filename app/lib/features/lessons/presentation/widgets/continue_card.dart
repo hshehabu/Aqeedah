@@ -8,6 +8,7 @@ import '../../../../l10n/gen/app_localizations.dart';
 import '../../../player/presentation/pages/lesson_page.dart';
 import '../../../progress/presentation/progress_providers.dart';
 import '../../domain/entities/lesson.dart';
+import 'kitab_cover.dart';
 
 /// "Continue listening" for the last lesson opened, shown on a fresh launch.
 /// (Once a lesson is loaded the mini player says the same, so home hides this.)
@@ -25,16 +26,18 @@ class ContinueCard extends ConsumerWidget {
     return Material(
       color: p.controlSurface,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppPalette.radius),
+        borderRadius: BorderRadius.circular(AppPalette.sheetRadius),
         side: BorderSide(color: p.border),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: () => LessonPage.open(context, lesson.id),
         child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 12, 12),
+          padding: const EdgeInsetsDirectional.fromSTEB(10, 10, 12, 10),
           child: Row(
             children: [
+              KitabCover(kitab: lesson.kitab, width: 56, radius: 6),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -81,6 +84,7 @@ class ContinueCard extends ConsumerWidget {
                   style: FilledButton.styleFrom(
                     padding: EdgeInsets.zero,
                     minimumSize: const Size(44, 44),
+                    shape: const CircleBorder(),
                     backgroundColor: AppPalette.light.primary,
                     foregroundColor: Colors.white,
                   ),

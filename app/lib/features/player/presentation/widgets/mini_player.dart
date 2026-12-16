@@ -4,13 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/config/app_config.dart';
 import '../../../../core/theme/app_palette.dart';
 import '../../../../core/utils/format.dart';
-import '../../../../core/widgets/sheikh_logo.dart';
 import '../../../../l10n/gen/app_localizations.dart';
+import '../../../lessons/presentation/widgets/kitab_cover.dart';
 import '../pages/lesson_page.dart';
 import '../player_providers.dart';
 
 /// The familiar "now playing" bar under the lists while a lesson is loaded:
-/// progress line on top, the Sheikh's logo as artwork, what is playing, and a
+/// progress line on top, the kitab's cover as artwork, what is playing, and a
 /// round play/pause button. Tap anywhere else to go back to the lesson.
 /// Landscape keeps the same layout, just shorter.
 class MiniPlayer extends ConsumerWidget {
@@ -47,7 +47,7 @@ class MiniPlayer extends ConsumerWidget {
                   padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 12, 0),
                   child: Row(
                     children: [
-                      SheikhLogo(size: landscape ? 36 : 42),
+                      KitabCover(kitab: lesson.kitab, width: landscape ? 28 : 34, radius: 4),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(

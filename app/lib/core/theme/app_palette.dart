@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-/// Colour tokens of the Dusty Green design system (shared with the 30 Juz in 7 Days
-/// and Tafaseer apps), in a light, dark and sepia variant.
+/// Colour tokens: the structure of the Dusty Green design system (Riyad, Tafaseer) in ink
+/// blue, so this app is recognised at a glance. Light, dark and sepia variants.
 ///
 /// Widgets read these through `AppPalette.of(context)` when the Material
 /// [ColorScheme] has no matching role (borders, the soft control surface, the page
@@ -60,51 +60,51 @@ class AppPalette extends ThemeExtension<AppPalette> {
   final Color toast;
   final Color onToast;
 
-  static const radius = 4.8;
-  static const sheetRadius = 8.0;
+  static const radius = 10.0;
+  static const sheetRadius = 14.0;
 
   static AppPalette of(BuildContext context) => Theme.of(context).extension<AppPalette>()!;
 
   static const light = AppPalette(
     brightness: Brightness.light,
     canvas: Color(0xFFFFFFFF),
-    controlSurface: Color(0xFFF3F7F5),
-    secondaryNeutral: Color(0xFFE4ECE7),
-    border: Color(0xFFCDD9D3),
-    secondaryBorder: Color(0xFFBCCDC5),
-    primary: Color(0xFF416757),
-    primaryDark: Color(0xFF2E4B3E),
+    controlSurface: Color(0xFFF4F6FA),
+    secondaryNeutral: Color(0xFFE6EBF3),
+    border: Color(0xFFD6DDE8),
+    secondaryBorder: Color(0xFFBFCADB),
+    primary: Color(0xFF2F4E78),
+    primaryDark: Color(0xFF1F3657),
     onPrimary: Color(0xFFFFFFFF),
-    title: Color(0xFF1E2B25),
-    body: Color(0xFF283630),
-    muted: Color(0xFF566A61),
+    title: Color(0xFF1A2333),
+    body: Color(0xFF273142),
+    muted: Color(0xFF5A6780),
     destructive: Color(0xFFB85D43),
-    kitabDesk: Color(0xFFE4ECE7),
-    toast: Color(0xFF1E2B25),
+    kitabDesk: Color(0xFFE6EBF3),
+    toast: Color(0xFF1A2333),
     onToast: Color(0xFFFFFFFF),
   );
 
-  /// Forest charcoal canvas with sage text and borders.
+  /// Night blue canvas with pale blue text and borders.
   static const dark = AppPalette(
     brightness: Brightness.dark,
-    canvas: Color(0xFF121915),
-    controlSurface: Color(0xFF1A231F),
-    secondaryNeutral: Color(0xFF233029),
-    border: Color(0xFF2E3C35),
-    secondaryBorder: Color(0xFF3B4C43),
-    primary: Color(0xFF8DB5A3),
-    primaryDark: Color(0xFFA9CBBB),
-    onPrimary: Color(0xFF10201A),
-    title: Color(0xFFE8EFEB),
-    body: Color(0xFFD5DFD9),
-    muted: Color(0xFF94A79D),
+    canvas: Color(0xFF10141B),
+    controlSurface: Color(0xFF19202A),
+    secondaryNeutral: Color(0xFF232D3B),
+    border: Color(0xFF2C3848),
+    secondaryBorder: Color(0xFF3A4960),
+    primary: Color(0xFF9CB9DE),
+    primaryDark: Color(0xFFBBD0EC),
+    onPrimary: Color(0xFF0F1B2B),
+    title: Color(0xFFE9EEF5),
+    body: Color(0xFFD4DCE7),
+    muted: Color(0xFF93A1B5),
     destructive: Color(0xFFE0896F),
-    kitabDesk: Color(0xFF0C110E),
-    toast: Color(0xFFE8EFEB),
-    onToast: Color(0xFF121915),
+    kitabDesk: Color(0xFF0A0D12),
+    toast: Color(0xFFE9EEF5),
+    onToast: Color(0xFF10141B),
   );
 
-  /// Warm paper with the same green accents.
+  /// Warm paper with the same blue accents.
   static const sepia = AppPalette(
     brightness: Brightness.light,
     canvas: Color(0xFFF7F1E3),
@@ -112,8 +112,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
     secondaryNeutral: Color(0xFFE7DDC5),
     border: Color(0xFFDCCFB1),
     secondaryBorder: Color(0xFFCDBD99),
-    primary: Color(0xFF416757),
-    primaryDark: Color(0xFF2E4B3E),
+    primary: Color(0xFF2F4E78),
+    primaryDark: Color(0xFF1F3657),
     onPrimary: Color(0xFFFFFFFF),
     title: Color(0xFF2B2416),
     body: Color(0xFF3A3020),

@@ -21,6 +21,9 @@ class SettingsController extends Notifier<AppSettings> {
 
   void setSpeed(double speed) => _update(state.copyWith(speed: speed));
 
+  /// Off, all, one, and off again.
+  void nextRepeat() =>
+      _update(state.copyWith(repeat: LessonRepeat.values[(state.repeat.index + 1) % LessonRepeat.values.length]));
 
   void _update(AppSettings next) {
     state = next;

@@ -21,6 +21,7 @@ class Kitab {
   final int pageOffset;
 
   String get asset => ContentConfig.kitabAsset(id);
+  String get cover => ContentConfig.coverAsset(id);
 
   /// The number printed on PDF page [page], so it agrees with a paper copy.
   int printedPage(int page) => page + pageOffset;

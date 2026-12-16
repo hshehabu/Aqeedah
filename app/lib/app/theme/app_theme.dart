@@ -4,8 +4,8 @@ import '../../core/config/app_config.dart';
 import '../../core/theme/app_palette.dart';
 import '../../features/settings/domain/entities/app_settings.dart';
 
-/// Light, dark and sepia themes in the Dusty Green design system (as in Tafaseer):
-/// flat surfaces, 1px borders instead of shadows, 4.8px corners, Tajawal
+/// Light, dark and sepia themes in ink blue:
+/// flat surfaces, 1px borders instead of shadows, soft corners, Tajawal
 /// (+ Noto Sans Ethiopic for Amharic).
 abstract final class AppTheme {
   static ThemeData light() => build(AppPalette.light);

@@ -1,75 +1,83 @@
-import 'package:flutter_test/flutter_test.dart';
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:aqeedah/core/utils/format.dart';
 import 'package:aqeedah/features/lessons/data/models/lesson_mapper.dart';
 import 'package:aqeedah/features/lessons/domain/entities/kitab.dart';
 import 'package:aqeedah/features/lessons/domain/entities/lesson.dart';
 import 'package:aqeedah/features/lessons/domain/usecases/adjacent_lesson.dart';
 import 'package:aqeedah/features/lessons/domain/usecases/group_lessons.dart';
-import 'package:aqeedah/features/lessons/domain/usecases/search_lessons.dart';
 import 'package:aqeedah/features/player/domain/usecases/build_audio_track.dart';
 import 'package:aqeedah/features/progress/domain/entities/listening_progress.dart';
 import 'package:aqeedah/features/progress/domain/usecases/record_position.dart';
+import 'package:flutter_test/flutter_test.dart';
 
-Lesson lesson(int n, int page, {int minutes = 45}) => Lesson(
+const _first = Kitab(number: 1, id: 'droos', title: 'a');
+const _second = Kitab(number: 2, id: 'shubuhat', title: 'b', pageOffset: 3);
+
+Lesson _lesson(Kitab kitab, int n, int page) => Lesson(
+  kitab: kitab,
   number: n,
-  audioFile: '${n.toString().padLeft(3, '0')}.mp4',
-  duration: Duration(minutes: minutes),
+  audioFile: '${kitab.id}/${n.toString().padLeft(3, '0')}.mp3',
+  duration: const Duration(minutes: 45),
   sizeBytes: 1,
   startPage: page,
-  startPageVerified: false,
-  babs: [n],
 );
 
 void main() {
-  final lessons = [lesson(1, 5), lesson(2, 9), lesson(10, 23), lesson(11, 23), lesson(12, 26)];
+  final lessons = [_lesson(_first, 1, 5), _lesson(_first, 2, 9), _lesson(_second, 1, 2), _lesson(_second, 2, 7)];
 
-  group('lessonFromJson', () {
-    test('reads the catalogue format', () {
-      final l = lessonFromJson({
-        'n': 243,
-        'file': '243.mp4',
-        'dur': 2720,
-        'bytes': 6439381,
-        'page': 324,
-        'pageVerified': true,
-        'babs': [205],
-        'bab': 'الوتر',
-      });
-      expect(l.number, 243);
-      expect(l.duration, const Duration(minutes: 45, seconds: 20));
-      expect(l.startPage, 324);
-      expect(l.startPageVerified, isTrue);
-      expect(l.isIntroduction, isFalse);
+  group('lesson', () {
+    test('ids never collide between kitabs', () {
+      expect(lessons.map((l) => l.id), [1001, 1002, 2001, 2002]);
+      expect(lessons.map((l) => l.localName), ['1001.mp3', '1002.mp3', '2001.mp3', '2002.mp3']);
+      expect(lessons.toSet(), hasLength(4));
     });
-
-    test('introduction has no bab', () {
-      final l = lessonFromJson({'n': 1, 'file': '001.mp4', 'dur': 60, 'bytes': 1, 'page': 5, 'babs': [], 'bab': null});
-      expect(l.isIntroduction, isTrue);
+    test('shows the page number printed in the book', () {
+      expect(lessons[0].printedStartPage, 5);
+      expect(lessons[2].printedStartPage, 5);
     });
   });
 
-  group('SearchLessons', () {
-    const search = SearchLessons();
-    test('empty or non-numeric query returns everything', () {
-      expect(search(lessons, ''), lessons);
-      expect(search(lessons, 'abc'), lessons);
-    });
-    test('lesson number prefix', () {
-      expect(search(lessons, '1').map((l) => l.number), [1, 10, 11, 12]);
-    });
-    test('page with lessons starting on it', () {
-      expect(search(lessons, '23').map((l) => l.number), containsAll([10, 11]));
-    });
-    test('page with no lesson starting returns the lesson teaching it', () {
-      expect(search(lessons, '24').map((l) => l.number), [11]);
-    });
-  });
-
-  test('AdjacentLesson stops at both ends', () {
+  test('AdjacentLesson stays inside the kitab', () {
     const adjacent = AdjacentLesson();
-    expect(adjacent(lessons, lessons.first, -1), isNull);
-    expect(adjacent(lessons, lessons.first, 1)?.number, 2);
-    expect(adjacent(lessons, lessons.last, 1), isNull);
+    expect(adjacent(lessons, lessons[0], -1), isNull);
+    expect(adjacent(lessons, lessons[0], 1), lessons[1]);
+    expect(adjacent(lessons, lessons[1], 1), isNull);
+    expect(adjacent(lessons, lessons[2], -1), isNull);
+    expect(adjacent(lessons, lessons[3], 1), isNull);
+  });
+
+  test('GroupByKitab', () {
+    final books = const GroupByKitab()(const [_first, _second], lessons);
+    expect(books.map((b) => b.lessons.map((l) => l.id).toList()).toList(), [
+      [1001, 1002],
+      [2001, 2002],
+    ]);
+  });
+
+  test('the bundled catalogue is complete', () {
+    final json = jsonDecode(File('assets/data/lessons.json').readAsStringSync()) as Map<String, dynamic>;
+    final kutub = (json['kutub'] as List).cast<Map<String, dynamic>>().map(kitabFromJson).toList();
+    final byNumber = {for (final k in kutub) k.number: k};
+    final all = (json['lessons'] as List).cast<Map<String, dynamic>>().map((j) => lessonFromJson(j, byNumber)).toList();
+    expect(
+      {for (final b in const GroupByKitab()(kutub, all)) b.kitab.id: b.lessons.length},
+      {'droos': 7, 'thalatha': 7, 'shubuhat': 21, 'usul-sunnah': 8, 'wasitiyya': 20, 'ubudiyyah': 37, 'ahbash': 7},
+    );
+    expect(all.map((l) => l.id).toSet(), hasLength(107));
+    for (final k in kutub) {
+      expect(File(k.asset).existsSync(), isTrue, reason: k.asset);
+    }
+    for (final (i, l) in all.indexed) {
+      expect(l.duration.inMinutes, greaterThan(5), reason: '${l.id}');
+      expect(l.sizeBytes, greaterThan(500000), reason: '${l.id}');
+      expect(l.printedStartPage, greaterThan(0));
+      if (i > 0 && all[i - 1].kitab == l.kitab) {
+        expect(l.number, all[i - 1].number + 1);
+        expect(l.startPage, greaterThanOrEqualTo(all[i - 1].startPage), reason: '${l.id}');
+      }
+    }
   });
 
   group('progress', () {
@@ -95,10 +103,10 @@ void main() {
   });
 
   group('player', () {
-    final build = BuildAudioTrack(remoteUri: (f) => Uri.parse('https://host/riyad/').resolve(f));
+    final build = BuildAudioTrack(remoteUris: (f) => [Uri.parse('https://host/aqeedah/').resolve(f)]);
     test('streams when not downloaded, plays the file when it is', () {
-      expect(build(lesson(7, 1)).uri.toString(), 'https://host/riyad/007.mp4');
-      expect(build(lesson(7, 1), localPath: '/data/lessons/007.mp4').uri.scheme, 'file');
+      expect(build(lessons[0]).uris.single.toString(), 'https://host/aqeedah/droos/001.mp3');
+      expect(build(lessons[0], localPath: '/data/lessons/1001.mp3').uris.single.scheme, 'file');
     });
     test('SeekTarget clamps to the lesson', () {
       const seek = SeekTarget();
@@ -111,48 +119,5 @@ void main() {
   test('formatDuration', () {
     expect(formatDuration(const Duration(minutes: 5, seconds: 9)), '05:09');
     expect(formatDuration(const Duration(hours: 1, minutes: 5, seconds: 9)), '1:05:09');
-  });
-
-  group('kutub', () {
-    const kutub = [
-      Kitab(number: 0, title: 'opening', firstBab: 1, startPage: 9),
-      Kitab(number: 1, title: 'adab', firstBab: 84, startPage: 219),
-      Kitab(number: 2, title: 'food', firstBab: 100, startPage: 235),
-    ];
-    Lesson inBab(int n, List<int> babs) => Lesson(
-      number: n,
-      audioFile: '',
-      duration: const Duration(minutes: 40),
-      sizeBytes: 1,
-      startPage: 1,
-      startPageVerified: false,
-      babs: babs,
-      babName: 'b${babs.firstOrNull}',
-    );
-
-    test('each lesson goes to the book of its first bab; intro to the first book', () {
-      final books = const GroupByKitab()(kutub, [
-        inBab(1, []),
-        inBab(2, [1]),
-        inBab(3, [83, 84]),
-        inBab(4, [84]),
-      ]);
-      expect(books.map((b) => b.lessons.map((l) => l.number).toList()).toList(), [
-        [1, 2, 3],
-        [4],
-        <int>[],
-      ]);
-    });
-
-    test('runs of lessons by bab', () {
-      final groups = const GroupByBab()([
-        inBab(1, []),
-        inBab(2, [1]),
-        inBab(3, [1]),
-        inBab(4, [2]),
-      ]);
-      expect(groups.map((g) => g.bab).toList(), [null, 1, 2]);
-      expect(groups[1].lessons.map((l) => l.number).toList(), [2, 3]);
-    });
   });
 }

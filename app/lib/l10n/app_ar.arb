@@ -1,6 +1,6 @@
 {
   "@@locale": "ar",
-  "appTitle": "دروس العقيدة",
+  "appTitle": "አቂዳ | عقيدة",
   "teacher": "الشيخ محمد زين بن آدم الحبشي",
   "lessons": "الدروس",
   "lessonN": "الدرس {n}",
@@ -15,6 +15,10 @@
   "downloadFailed": "فشل التحميل. تحقق من الاتصال.",
   "playbackFailed": "تعذر تشغيل هذا الدرس. تحقق من الاتصال أو قم بتحميله.",
   "retry": "إعادة المحاولة",
+  "repeatOff": "بدون تكرار",
+  "repeatAll": "تكرار الكل",
+  "repeatOne": "تكرار الدرس",
+  "fullKitab": "الكتاب كاملًا",
   "speed": "السرعة",
   "previousLesson": "الدرس السابق",
   "nextLesson": "الدرس التالي",
@@ -38,7 +42,5 @@
   "downloadAll": "تحميل الكل",
   "downloadSize": "{got} من {size} م.ب",
   "pauseDownload": "إيقاف مؤقت",
-  "resumeDownload": "استئناف",
-  "downloading": "جارٍ التحميل",
-  "downloadPaused": "التحميل متوقف"
+  "resumeDownload": "استئناف"
 }

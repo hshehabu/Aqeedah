@@ -2,11 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../lessons/domain/entities/lesson.dart';
 import '../../lessons/presentation/providers/lessons_providers.dart';
+import '../../../core/config/audio_hosts.dart';
 import '../data/downloads_repository_impl.dart';
 import '../domain/entities/download_status.dart';
 import '../domain/repositories/downloads_repository.dart';
 
-final downloadsRepositoryProvider = Provider<DownloadsRepository>((ref) => DownloadsRepositoryImpl());
+final downloadsRepositoryProvider = Provider<DownloadsRepository>(
+  (ref) => DownloadsRepositoryImpl(urisFor: ref.watch(audioHostsProvider).urisFor),
+);
 
 /// lesson id -> status; lessons missing from the map are not downloaded.
 final downloadsProvider = AsyncNotifierProvider<DownloadsController, Map<int, DownloadStatus>>(DownloadsController.new);
@@ -25,8 +28,7 @@ class DownloadsController extends AsyncNotifier<Map<int, DownloadStatus>> {
     return {
       if (partials.isNotEmpty)
         for (final l in await ref.read(lessonsProvider.future))
-          if (partials[l.id] case final bytes?)
-            l.id: NotDownloaded((bytes / l.sizeBytes).clamp(0, 1).toDouble()),
+          if (partials[l.id] case final bytes?) l.id: NotDownloaded((bytes / l.sizeBytes).clamp(0, 1).toDouble()),
       for (final e in files.entries) e.key: Downloaded(e.value),
     };
   }

@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:aqeedah/features/downloads/domain/entities/download_status.dart';
 import 'package:aqeedah/features/downloads/domain/repositories/downloads_repository.dart';
 import 'package:aqeedah/features/downloads/presentation/downloads_providers.dart';
+import 'package:aqeedah/features/lessons/domain/entities/kitab.dart';
 import 'package:aqeedah/features/lessons/domain/entities/lesson.dart';
 
 /// A download that stays stuck (no bytes, no error) until the test finishes it.
@@ -41,13 +42,12 @@ class _StuckRepo implements DownloadsRepository {
 
 void main() {
   const lesson = Lesson(
+    kitab: Kitab(number: 0, id: 'test', title: 'kitab'),
     number: 7,
     audioFile: '007.mp4',
     duration: Duration(minutes: 40),
     sizeBytes: 1,
     startPage: 9,
-    startPageVerified: false,
-    babs: [1],
   );
 
   test('stop discards a stuck download at once, and late progress cannot bring it back', () async {

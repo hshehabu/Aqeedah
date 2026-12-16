@@ -3,10 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/config/app_config.dart';
 import '../../../../core/theme/app_palette.dart';
-import '../../../../core/widgets/sheikh_logo.dart';
 import '../../../../core/widgets/soft_back_button.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../../downloads/presentation/widgets/bulk_download.dart';
+import '../../../player/presentation/pages/kitab_reader_page.dart';
+import '../../../player/presentation/widgets/full_kitab_cover.dart';
 import '../../../player/presentation/widgets/mini_player.dart';
 import '../../../progress/presentation/progress_providers.dart';
 import '../../../player/presentation/widgets/kitab_view.dart';
@@ -15,8 +16,7 @@ import '../../domain/entities/lesson.dart';
 import '../providers/lessons_providers.dart';
 import '../widgets/lesson_tile.dart';
 
-/// One book, in the same language as the home page: a header with the title and
-/// progress, then its lessons in one card. Opens at the lesson last listened to.
+/// One kitab: its cover and progress, then a card for every lesson. Opens at the lesson last listened to.
 class KitabPage extends ConsumerStatefulWidget {
   const KitabPage({super.key, required this.kitab});
 
@@ -34,18 +34,24 @@ class KitabPage extends ConsumerStatefulWidget {
 class _KitabPageState extends ConsumerState<KitabPage> {
   final _lastKey = GlobalKey();
   final _scroll = ScrollController();
-  bool _scrolled = false;
+  bool _scrolled = false, _titleInBar = false;
 
   // Rough heights used only to jump near a lesson that is not built yet.
-  static const _headerHeight = 190.0;
-  static const _rowHeight = 66.0;
+  static const _headerHeight = 180.0;
+  static const _rowHeight = 68.0;
 
   @override
   void initState() {
     super.initState();
     _scroll.addListener(() {
-      final show = _scroll.offset > 8; // divider under the top bar once the list moves
-      if (show != _scrolled) setState(() => _scrolled = show);
+      final scrolled = _scroll.offset > 8; // divider under the top bar once the list moves
+      final title = _scroll.offset > 70;
+      if (scrolled != _scrolled || title != _titleInBar) {
+        setState(() {
+          _scrolled = scrolled;
+          _titleInBar = title;
+        });
+      }
     });
     // Ready by the time a lesson is tapped.
     final kitab = _book?.kitab;
@@ -58,6 +64,8 @@ class _KitabPageState extends ConsumerState<KitabPage> {
     if (!mounted || last == null || !_scroll.hasClients) return;
     final i = _lessons.indexWhere((l) => l.id == last);
     if (i < 0) return;
+    final bottom = _headerHeight + (i + 1) * _rowHeight;
+    if (bottom < _scroll.position.viewportDimension) return; // already in view
     _scroll.jumpTo((_headerHeight + i * _rowHeight - 200).clamp(0.0, _scroll.position.maxScrollExtent));
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final target = _lastKey.currentContext;
@@ -81,36 +89,34 @@ class _KitabPageState extends ConsumerState<KitabPage> {
     final book = ref.watch(kitabLessonsProvider).value?.where((k) => k.kitab.number == widget.kitab).firstOrNull;
     final last = ref.read(progressProvider).lastLesson;
 
-    final t = AppLocalizations.of(context);
-    // The home page's top, mirrored: the back button takes the settings button's
-    // place on the start side; title and logo, at the same sizes, sit on the end side.
-    final topBar = Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(12, 16, 20, 8),
-      child: Row(
-        children: [
-          const SoftBackButton(),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  'دروس العقيدة',
+    // Back, and the title once the header has scrolled away.
+    final topBar = SizedBox(
+      height: 58,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(12, 0, 20, 0),
+        child: Row(
+          children: [
+            const SoftBackButton(),
+            const SizedBox(width: 12),
+            Expanded(
+              child: AnimatedOpacity(
+                opacity: _titleInBar ? 1 : 0,
+                duration: const Duration(milliseconds: 180),
+                child: Text(
+                  book?.kitab.title ?? '',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontFamily: UiFonts.classical,
-                    fontSize: 26,
+                    fontSize: 20,
                     fontWeight: FontWeight.w700,
                     color: p.title,
-                    height: 1.3,
                   ),
                 ),
-                Text(t.teacher, style: TextStyle(fontSize: 13, color: p.muted)),
-              ],
+              ),
             ),
-          ),
-          const SizedBox(width: 14),
-          const SheikhLogo(size: 52),
-        ],
+          ],
+        ),
       ),
     );
 
@@ -135,8 +141,13 @@ class _KitabPageState extends ConsumerState<KitabPage> {
                         SliverToBoxAdapter(child: _Header(book: book)),
                         SliverPadding(
                           padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-                          sliver: SliverToBoxAdapter(
-                            child: _LessonsCard(lessons: book.lessons, lastLesson: last, lastKey: _lastKey),
+                          sliver: SliverList.separated(
+                            itemCount: book.lessons.length,
+                            itemBuilder: (_, i) {
+                              final lesson = book.lessons[i];
+                              return LessonTile(key: lesson.id == last ? _lastKey : null, lesson: lesson);
+                            },
+                            separatorBuilder: (_, _) => const SizedBox(height: 8),
                           ),
                         ),
                         const SliverToBoxAdapter(child: SizedBox(height: 24)),
@@ -150,7 +161,7 @@ class _KitabPageState extends ConsumerState<KitabPage> {
   }
 }
 
-/// Title, lesson count and progress, as on the home page.
+/// The cover, with title, lesson count, progress and download beside it.
 class _Header extends ConsumerWidget {
   const _Header({required this.book});
 
@@ -160,75 +171,54 @@ class _Header extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
     final p = AppPalette.of(context);
-    final numbers = book.lessons.map((l) => l.id).toSet();
-    final done = ref.watch(progressProvider.select((s) => s.completed.where(numbers.contains).length));
+    final ids = book.lessons.map((l) => l.id).toSet();
+    final done = ref.watch(progressProvider.select((s) => s.completed.where(ids.contains).length));
     final total = book.lessons.length;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
+      child: Row(
         children: [
-          Text(
-            book.kitab.title,
-            style: TextStyle(
-              fontFamily: UiFonts.classical,
-              fontSize: 26,
-              fontWeight: FontWeight.w700,
-              color: p.title,
-              height: 1.4,
+          FullKitabCover(
+            kitab: book.kitab,
+            width: 112,
+            heroTag: 'cover-${book.kitab.id}',
+            onTap: () => KitabReaderPage.open(context, book.kitab),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  book.kitab.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: UiFonts.classical,
+                    fontSize: 23,
+                    fontWeight: FontWeight.w700,
+                    color: p.title,
+                    height: 1.4,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  done == 0 ? t.lessonsInKitab(total) : t.completedCount(done, total),
+                  style: TextStyle(fontSize: 13, color: p.muted),
+                ),
+                const SizedBox(height: 10),
+                LinearProgressIndicator(
+                  value: total == 0 ? 0 : done / total,
+                  minHeight: 4,
+                  borderRadius: BorderRadius.circular(2),
+                  backgroundColor: p.border,
+                ),
+                const SizedBox(height: 4),
+                BulkDownloadLine(lessons: book.lessons),
+              ],
             ),
           ),
-          const SizedBox(height: 4),
-          Row(
-            children: [
-              Text(
-                t.lessonsInKitab(total),
-                style: TextStyle(fontSize: 13, color: p.muted),
-              ),
-              const Spacer(),
-              Text(t.completedCount(done, total), style: TextStyle(fontSize: 12, color: p.muted)),
-            ],
-          ),
-          const SizedBox(height: 8),
-          LinearProgressIndicator(
-            value: total == 0 ? 0 : done / total,
-            minHeight: 4,
-            borderRadius: BorderRadius.circular(2),
-            backgroundColor: p.border,
-          ),
-          const SizedBox(height: 6),
-          BulkDownloadLine(lessons: book.lessons),
-        ],
-      ),
-    );
-  }
-}
-
-/// All lessons of the kitab in one bordered card.
-class _LessonsCard extends StatelessWidget {
-  const _LessonsCard({required this.lessons, required this.lastLesson, required this.lastKey});
-
-  final List<Lesson> lessons;
-  final int? lastLesson;
-  final GlobalKey lastKey;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = AppPalette.of(context);
-    return Material(
-      color: p.canvas,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppPalette.sheetRadius),
-        side: BorderSide(color: p.border),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        children: [
-          for (final (i, lesson) in lessons.indexed) ...[
-            if (i > 0) Divider(height: 1, indent: 64, color: p.border),
-            LessonTile(key: lesson.id == lastLesson ? lastKey : null, lesson: lesson),
-          ],
         ],
       ),
     );

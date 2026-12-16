@@ -11,16 +11,16 @@ import '../../../progress/presentation/progress_providers.dart';
 import '../../../settings/presentation/widgets/settings_sheet.dart';
 import '../providers/lessons_providers.dart';
 import '../widgets/continue_card.dart';
-import '../widgets/kitab_tile.dart';
+import '../widgets/kitab_card.dart';
 
-/// The kitabs. The header stays fixed; only the list scrolls.
+/// A shelf of the kitabs, as cards with their covers.
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
 
+  static const _gap = 14.0, _side = 16.0;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = AppLocalizations.of(context);
-    final p = AppPalette.of(context);
     final lastId = ref.watch(progressProvider.select((s) => s.lastLesson));
     final last = lastId == null ? null : ref.watch(lessonByIdProvider(lastId));
     final loaded = ref.watch(playerProvider.select((s) => s.lesson != null));
@@ -32,65 +32,88 @@ class HomePage extends ConsumerWidget {
         bottom: false,
         child: Column(
           children: [
-            Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(20, 16, 8, 8),
-              child: Row(
-                children: [
-                  const SheikhLogo(size: 52),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // The title stays Arabic in every language.
-                        Text(
-                          'دروس العقيدة',
-                          style: TextStyle(
-                            fontFamily: UiFonts.classical,
-                            fontSize: 26,
-                            fontWeight: FontWeight.w700,
-                            color: p.title,
-                            height: 1.3,
-                          ),
-                        ),
-                        Text(t.teacher, style: TextStyle(fontSize: 13, color: p.muted)),
-                      ],
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: t.settings,
-                    icon: const Icon(Icons.tune_rounded),
-                    onPressed: () => showSettingsSheet(context),
-                  ),
-                ],
-              ),
-            ),
+            const _Header(),
             Expanded(
               child: books.when(
-                loading: () => const Center(child: CircularProgressIndicator()),
+                loading: () => const SizedBox.shrink(),
                 error: (e, _) => Center(child: Text('$e')),
-                data: (books) => CustomScrollView(
-                  slivers: [
-                    // The mini player already shows a loaded lesson; this is for a fresh launch.
-                    if (last != null && !loaded)
-                      SliverPadding(
-                        padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
-                        sliver: SliverToBoxAdapter(child: ContinueCard(lesson: last)),
-                      ),
-                    SliverPadding(
-                      padding: const EdgeInsets.only(top: 8, bottom: 24),
-                      sliver: SliverList.separated(
-                        itemCount: books.length,
-                        itemBuilder: (_, i) => KitabTile(book: books[i]),
-                        separatorBuilder: (_, _) => const Divider(indent: 72),
-                      ),
-                    ),
-                  ],
+                data: (books) => LayoutBuilder(
+                  builder: (context, box) {
+                    final room = box.maxWidth - 2 * _side;
+                    final columns = (room / 190).round().clamp(2, 6);
+                    final width = (room - _gap * (columns - 1)) / columns;
+                    return CustomScrollView(
+                      slivers: [
+                        // The mini player already shows a loaded lesson; this is for a fresh launch.
+                        if (last != null && !loaded)
+                          SliverPadding(
+                            padding: const EdgeInsets.fromLTRB(_side, 8, _side, 6),
+                            sliver: SliverToBoxAdapter(child: ContinueCard(lesson: last)),
+                          ),
+                        SliverPadding(
+                          padding: const EdgeInsets.fromLTRB(_side, 8, _side, 24),
+                          sliver: SliverGrid.builder(
+                            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: columns,
+                              mainAxisSpacing: _gap,
+                              crossAxisSpacing: _gap,
+                              mainAxisExtent: KitabCard.heightFor(context, width),
+                            ),
+                            itemCount: books.length,
+                            itemBuilder: (_, i) => KitabCard(book: books[i]),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
                 ),
               ),
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Title and Sheikh, with the settings; stays in place while the shelf scrolls.
+class _Header extends StatelessWidget {
+  const _Header();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final p = AppPalette.of(context);
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(20, 12, 8, 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // The title stays Arabic in every language.
+                Text(
+                  'دروس العقيدة',
+                  style: TextStyle(
+                    fontFamily: UiFonts.classical,
+                    fontSize: 28,
+                    fontWeight: FontWeight.w700,
+                    color: p.primaryDark,
+                    height: 1.3,
+                  ),
+                ),
+                Text(t.teacher, style: TextStyle(fontSize: 13, color: p.muted)),
+              ],
+            ),
+          ),
+          const SheikhLogo(size: 52),
+          IconButton(
+            tooltip: t.settings,
+            icon: const Icon(Icons.tune_rounded),
+            onPressed: () => showSettingsSheet(context),
+          ),
+        ],
       ),
     );
   }

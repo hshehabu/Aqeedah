@@ -12,6 +12,7 @@ class Lesson {
     required this.duration,
     required this.sizeBytes,
     required this.startPage,
+    this.lastPage,
   });
 
   final Kitab kitab;
@@ -33,6 +34,9 @@ class Lesson {
 
   /// 1-based PDF page of the kitab where the lesson starts.
   final int startPage;
+
+  /// Last page of this lesson: where the next one starts. Null: to the end of the kitab.
+  final int? lastPage;
 
   int get printedStartPage => kitab.printedPage(startPage);
 

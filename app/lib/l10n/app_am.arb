@@ -1,6 +1,6 @@
 {
   "@@locale": "am",
-  "appTitle": "ዓቂዳ",
+  "appTitle": "አቂዳ | عقيدة",
   "teacher": "ሸይኽ ሙሐመድ ዘይን ኣደም",
   "lessons": "ክፍሎች",
   "lessonN": "ክፍል {n}",
@@ -15,6 +15,10 @@
   "downloadFailed": "ማውረድ አልተሳካም። ግንኙነትዎን ያረጋግጡ።",
   "playbackFailed": "ይህን ክፍል ማጫወት አልተቻለም። ግንኙነትዎን ያረጋግጡ ወይም ያውርዱት።",
   "retry": "እንደገና ሞክር",
+  "repeatOff": "መድገም ጠፍቷል",
+  "repeatAll": "ሁሉንም ድገም",
+  "repeatOne": "ይህን ክፍል ድገም",
+  "fullKitab": "ሙሉ ኪታቡ",
   "speed": "ፍጥነት",
   "previousLesson": "ያለፈው ክፍል",
   "nextLesson": "ቀጣይ ክፍል",
@@ -38,7 +42,5 @@
   "downloadAll": "ሁሉንም አውርድ",
   "downloadSize": "{got}/{size} ሜ.ባ",
   "pauseDownload": "ለጊዜው አቁም",
-  "resumeDownload": "ቀጥል",
-  "downloading": "እየወረደ ነው",
-  "downloadPaused": "ማውረዱ ቆሟል"
+  "resumeDownload": "ቀጥል"
 }

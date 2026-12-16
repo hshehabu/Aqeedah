@@ -12,17 +12,19 @@ import 'package:aqeedah/features/downloads/domain/entities/download_status.dart'
 import 'package:aqeedah/features/downloads/domain/repositories/downloads_repository.dart';
 import 'package:aqeedah/features/downloads/presentation/bulk_downloads_provider.dart';
 import 'package:aqeedah/features/downloads/presentation/downloads_providers.dart';
+import 'package:aqeedah/features/lessons/domain/entities/kitab.dart';
 import 'package:aqeedah/features/lessons/domain/entities/lesson.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+const _kitab = Kitab(number: 0, id: 'test', title: 'kitab');
+
 Lesson _lesson(int n, {int size = 100}) => Lesson(
+  kitab: _kitab,
   number: n,
   audioFile: '$n.mp4',
   duration: const Duration(minutes: 40),
   sizeBytes: size,
   startPage: 9,
-  startPageVerified: false,
-  babs: const [1],
 );
 
 /// Finishes each lesson when the test says so and records what was asked of it.
@@ -184,7 +186,11 @@ void main() {
     final dir = Directory.systemTemp.createTempSync('riyad');
     addTearDown(() => dir.deleteSync(recursive: true));
     final server = _RangeServer();
-    final repo = DownloadsRepositoryImpl(dio: Dio()..httpClientAdapter = server, directory: dir);
+    final repo = DownloadsRepositoryImpl(
+      urisFor: (f) => [Uri.parse('https://host/$f')],
+      dio: Dio()..httpClientAdapter = server,
+      directory: dir,
+    );
     final l = _lesson(5, size: 10);
     await expectLater(repo.download(l, onProgress: (_) {}).done, throwsA(anything));
     expect(await repo.partials(), {5: 4});

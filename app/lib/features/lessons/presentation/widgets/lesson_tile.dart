@@ -10,6 +10,7 @@ import '../../../progress/presentation/progress_providers.dart';
 import '../../domain/entities/lesson.dart';
 import 'number_tile.dart';
 
+/// One lesson as a card: number, start page, length and download.
 class LessonTile extends ConsumerWidget {
   const LessonTile({super.key, required this.lesson});
 
@@ -25,45 +26,53 @@ class LessonTile extends ConsumerWidget {
     final fraction = (listened.inSeconds / lesson.duration.inSeconds).clamp(0.0, 1.0);
     final meta = '${t.pageN(lesson.printedStartPage)} · ${t.minutes(lesson.duration.inMinutes)}';
 
-    return InkWell(
-      onTap: () => LessonPage.open(context, lesson.id),
-      child: Padding(
-        padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 6, 10),
-        child: Row(
-          children: [
-            NumberTile(
-              number: lesson.number,
-              state: done
-                  ? NumberTileState.completed
-                  : current
-                  ? NumberTileState.current
-                  : NumberTileState.upcoming,
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    t.lessonN(lesson.number),
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: p.title),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(meta, maxLines: 1, style: TextStyle(fontSize: 12, color: p.muted)),
-                  if (fraction >= 0.01 && !done)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 4),
-                      child: LinearProgressIndicator(
-                        value: fraction,
-                        minHeight: 3,
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                ],
+    return Material(
+      color: current ? p.secondaryNeutral : p.controlSurface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppPalette.sheetRadius),
+        side: BorderSide(color: current ? p.secondaryBorder : p.border),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => LessonPage.open(context, lesson.id),
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 6, 10),
+          child: Row(
+            children: [
+              NumberTile(
+                number: lesson.number,
+                state: done
+                    ? NumberTileState.completed
+                    : current
+                    ? NumberTileState.current
+                    : NumberTileState.upcoming,
               ),
-            ),
-            DownloadButton(lesson: lesson),
-          ],
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      t.lessonN(lesson.number),
+                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: p.title),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(meta, maxLines: 1, style: TextStyle(fontSize: 12, color: p.muted)),
+                    if (fraction >= 0.01 && !done)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: LinearProgressIndicator(
+                          value: fraction,
+                          minHeight: 3,
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              DownloadButton(lesson: lesson),
+            ],
+          ),
         ),
       ),
     );

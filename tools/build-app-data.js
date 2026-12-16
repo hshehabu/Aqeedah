@@ -8,14 +8,15 @@ const FFPROBE = process.env.FFPROBE || 'D:/_Setups/ffmpeg/bin/ffprobe.exe';
 const draft = process.argv.includes('--draft');
 
 // From the shortest foundations to the longer books. pageOffset = printed page - PDF page.
+// end = PDF page where the text ends; after it come only the indexes.
 const kutub = [
-  { n: 1, id: 'droos', title: 'الدروس المهمة لعامة الأمة', pageOffset: 0 },
-  { n: 2, id: 'thalatha', title: 'الأصول الثلاثة', pageOffset: 0 },
-  { n: 3, id: 'shubuhat', title: 'كشف الشبهات', pageOffset: 3 },
-  { n: 4, id: 'usul-sunnah', title: 'أصول السنة', pageOffset: 0 },
-  { n: 5, id: 'wasitiyya', title: 'العقيدة الواسطية', pageOffset: -1 },
-  { n: 6, id: 'ubudiyyah', title: 'العبودية', pageOffset: 0 },
-  { n: 7, id: 'ahbash', title: 'ضلال جماعة الأحباش', pageOffset: -1 },
+  { n: 1, id: 'droos', title: 'الدروس المهمة لعامة الأمة', pageOffset: 0, end: 34 },
+  { n: 2, id: 'thalatha', title: 'الأصول الثلاثة', pageOffset: 0, end: 13 },
+  { n: 3, id: 'shubuhat', title: 'كشف الشبهات', pageOffset: 3, end: 120 },
+  { n: 4, id: 'usul-sunnah', title: 'أصول السنة', pageOffset: 0, end: 132 },
+  { n: 5, id: 'wasitiyya', title: 'العقيدة الواسطية', pageOffset: -1, end: 94 },
+  { n: 6, id: 'ubudiyyah', title: 'العبودية', pageOffset: 0, end: 140 },
+  { n: 7, id: 'ahbash', title: 'ضلال جماعة الأحباش', pageOffset: -1, end: 35 },
 ];
 const pages = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/start_pages.json'), 'utf8'));
 const pageOf = (id, n) => { const p = pages[id]; return Array.isArray(p) ? p[n - 1] : p?.[n]; };
@@ -33,6 +34,11 @@ for (const k of kutub) {
     lessons.push({ kitab: k.n, n, file: `${k.id}/${f}`, dur: Math.round(dur), bytes: fs.statSync(full).size, page });
   }
 }
+// A lesson's pages (page..to) run up to the page where the next lesson of the kitab starts.
+lessons.forEach((l, i) => {
+  const next = lessons[i + 1];
+  l.to = next?.kitab === l.kitab ? next.page : kutub.find((k) => k.n === l.kitab).end;
+});
 if (missing.length && !draft) throw new Error('No page for: ' + missing.join(', '));
 
 const assets = path.join(ROOT, 'app/assets');

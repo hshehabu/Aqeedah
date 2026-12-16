@@ -4,7 +4,7 @@ import '../../../../core/theme/app_palette.dart';
 
 enum NumberTileState { upcoming, current, completed }
 
-/// 36px square lesson-number tile (design system "journey tile" states).
+/// Round lesson number with its state: to come, current or completed.
 class NumberTile extends StatelessWidget {
   const NumberTile({super.key, required this.number, required this.state});
 
@@ -27,7 +27,7 @@ class NumberTile extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: fill,
-        borderRadius: BorderRadius.circular(AppPalette.radius),
+        shape: BoxShape.circle,
         border: Border.all(color: border, width: width),
       ),
       child: state == NumberTileState.completed

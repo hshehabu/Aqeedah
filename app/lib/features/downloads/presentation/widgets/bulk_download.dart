@@ -16,7 +16,7 @@ BulkView _watch(WidgetRef ref, List<Lesson> lessons) {
 String _mb(int bytes) => (bytes / (1024 * 1024)).round().toString();
 
 /// One quiet line in a book's header: "Download all", then the megabytes with pause and
-/// cancel, then "Downloaded". No second bar or lesson count: those mean "listened" above. The height never changes, so nothing below it moves.
+/// cancel, then "Downloaded". The height never changes, so nothing below it moves.
 class BulkDownloadLine extends ConsumerWidget {
   const BulkDownloadLine({super.key, required this.lessons});
 
@@ -45,11 +45,17 @@ class BulkDownloadLine extends ConsumerWidget {
               children: [
                 Icon(Icons.arrow_circle_down_outlined, size: 20, color: p.primary),
                 const SizedBox(width: 8),
-                Text(
-                  t.downloadAll,
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: p.primary),
+                Flexible(
+                  child: Text.rich(
+                    TextSpan(
+                      text: t.downloadAll,
+                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: p.primary),
+                      children: [TextSpan(text: ' · ${t.megabytes(_mb(v.size))}', style: muted)],
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-                Text(' · ${t.megabytes(_mb(v.size))}', style: muted),
                 const SizedBox(width: 8),
               ],
             ),
@@ -65,17 +71,12 @@ class BulkDownloadLine extends ConsumerWidget {
       ),
       BulkPhase.running || BulkPhase.paused => Row(
         children: [
-          Icon(Icons.arrow_circle_down_outlined, size: 20, color: p.primary),
-          const SizedBox(width: 8),
           Expanded(
-            child: Text.rich(
-              TextSpan(
-                text: isPaused ? t.downloadPaused : t.downloading,
-                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: p.primary),
-                children: [TextSpan(text: ' · ${t.downloadSize(_mb(v.got), _mb(v.size))}', style: muted)],
-              ),
+            child: Text(
+              t.downloadSize(_mb(v.got), _mb(v.size)),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: isPaused ? p.muted : p.primary),
             ),
           ),
           _Action(

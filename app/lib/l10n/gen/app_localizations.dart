@@ -103,7 +103,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'Aqeedah'**
+  /// **'አቂዳ | عقيدة'**
   String get appTitle;
 
   /// No description provided for @teacher.
@@ -189,6 +189,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Retry'**
   String get retry;
+
+  /// No description provided for @repeatOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat off'**
+  String get repeatOff;
+
+  /// No description provided for @repeatAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat all'**
+  String get repeatAll;
+
+  /// No description provided for @repeatOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat this lesson'**
+  String get repeatOne;
+
+  /// No description provided for @fullKitab.
+  ///
+  /// In en, this message translates to:
+  /// **'Full kitab'**
+  String get fullKitab;
 
   /// No description provided for @speed.
   ///
@@ -333,18 +357,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Resume'**
   String get resumeDownload;
-
-  /// No description provided for @downloading.
-  ///
-  /// In en, this message translates to:
-  /// **'Downloading'**
-  String get downloading;
-
-  /// No description provided for @downloadPaused.
-  ///
-  /// In en, this message translates to:
-  /// **'Download paused'**
-  String get downloadPaused;
 }
 
 class _AppLocalizationsDelegate
