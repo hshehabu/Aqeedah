@@ -103,7 +103,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'አቂዳ | عقيدة'**
+  /// **'Aqeedah'**
   String get appTitle;
 
   /// No description provided for @teacher.
