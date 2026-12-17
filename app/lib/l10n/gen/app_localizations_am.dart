@@ -151,4 +151,7 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get resumeDownload => 'ቀጥል';
+
+  @override
+  String get lessonExplains => 'ይህን ገጽ የሚያብራራው ክፍል';
 }

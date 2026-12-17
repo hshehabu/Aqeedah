@@ -351,6 +351,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Resume'**
   String get resumeDownload;
+
+  /// No description provided for @lessonExplains.
+  ///
+  /// In en, this message translates to:
+  /// **'The lesson that explains this page'**
+  String get lessonExplains;
 }
 
 class _AppLocalizationsDelegate

@@ -110,5 +110,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "lessonExplains": "The lesson that explains this page"
 }

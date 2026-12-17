@@ -41,5 +41,6 @@
   "downloadAll": "ሁሉንም አውርድ",
   "downloadSize": "{got}/{size} ሜ.ባ",
   "pauseDownload": "ለጊዜው አቁም",
-  "resumeDownload": "ቀጥል"
+  "resumeDownload": "ቀጥል",
+  "lessonExplains": "ይህን ገጽ የሚያብራራው ክፍል"
 }

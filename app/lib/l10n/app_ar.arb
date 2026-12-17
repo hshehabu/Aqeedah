@@ -41,5 +41,6 @@
   "downloadAll": "تحميل الكل",
   "downloadSize": "{got} من {size} م.ب",
   "pauseDownload": "إيقاف مؤقت",
-  "resumeDownload": "استئناف"
+  "resumeDownload": "استئناف",
+  "lessonExplains": "الدرس الذي يشرح هذه الصفحة"
 }

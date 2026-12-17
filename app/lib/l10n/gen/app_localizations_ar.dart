@@ -152,4 +152,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get resumeDownload => 'استئناف';
+
+  @override
+  String get lessonExplains => 'الدرس الذي يشرح هذه الصفحة';
 }
