@@ -7,6 +7,7 @@ import '../../../downloads/presentation/widgets/download_button.dart';
 import '../../../player/presentation/pages/lesson_page.dart';
 import '../../../player/presentation/player_providers.dart';
 import '../../../progress/presentation/progress_providers.dart';
+import '../../../study/presentation/study_providers.dart';
 import '../../domain/entities/lesson.dart';
 import 'number_tile.dart';
 
@@ -23,6 +24,7 @@ class LessonTile extends ConsumerWidget {
     final done = ref.watch(progressProvider.select((s) => s.completed.contains(lesson.id)));
     final listened = ref.watch(progressProvider.select((s) => s.positionOf(lesson.id)));
     final current = ref.watch(playerProvider.select((s) => s.lesson == lesson));
+    final locked = ref.watch(lockedByProvider(lesson.id)) != null;
     final fraction = (listened.inSeconds / lesson.duration.inSeconds).clamp(0.0, 1.0);
     final meta = '${t.pageN(lesson.printedStartPage)} · ${t.minutes(lesson.duration.inMinutes)}';
 
@@ -54,10 +56,19 @@ class LessonTile extends ConsumerWidget {
                   children: [
                     Text(
                       t.lessonN(lesson.number),
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: p.title),
+                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: locked ? p.muted : p.title),
                     ),
                     const SizedBox(height: 2),
-                    Text(meta, maxLines: 1, style: TextStyle(fontSize: 12, color: p.muted)),
+                    Row(
+                      children: [
+                        // Step by step: opens after the lesson before; downloading still works.
+                        if (locked) ...[
+                          Icon(Icons.lock_outline_rounded, size: 13, color: p.muted),
+                          const SizedBox(width: 4),
+                        ],
+                        Text(meta, maxLines: 1, style: TextStyle(fontSize: 12, color: p.muted)),
+                      ],
+                    ),
                     if (fraction >= 0.01 && !done)
                       Padding(
                         padding: const EdgeInsets.only(top: 4),

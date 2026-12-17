@@ -11,6 +11,9 @@ class SettingsRepositoryImpl implements SettingsRepository {
   static const _kLanguage = 'settings.language.v1';
   static const _kSpeed = 'settings.speed.v1';
   static const _kRepeat = 'settings.repeat.v1';
+  static const _kStepByStep = 'settings.stepByStep.v1';
+  static const _kReminderOn = 'settings.reminderOn.v1';
+  static const _kReminderAt = 'settings.reminderAt.v1';
 
   @override
   AppSettings load() {
@@ -20,6 +23,9 @@ class SettingsRepositoryImpl implements SettingsRepository {
       languageCode: AppSettings.supportedLanguages.contains(language) ? language : null,
       speed: _prefs.getDouble(_kSpeed) ?? 1.0,
       repeat: LessonRepeat.values.asNameMap()[_prefs.getString(_kRepeat)] ?? LessonRepeat.off,
+      stepByStep: _prefs.getBool(_kStepByStep) ?? false,
+      reminderOn: _prefs.getBool(_kReminderOn) ?? false,
+      reminderMinutes: _prefs.getInt(_kReminderAt) ?? AppSettings.defaultReminder,
     );
   }
 
@@ -29,5 +35,8 @@ class SettingsRepositoryImpl implements SettingsRepository {
     s.languageCode == null ? await _prefs.remove(_kLanguage) : await _prefs.setString(_kLanguage, s.languageCode!);
     await _prefs.setDouble(_kSpeed, s.speed);
     await _prefs.setString(_kRepeat, s.repeat.name);
+    await _prefs.setBool(_kStepByStep, s.stepByStep);
+    await _prefs.setBool(_kReminderOn, s.reminderOn);
+    await _prefs.setInt(_kReminderAt, s.reminderMinutes);
   }
 }
