@@ -57,6 +57,13 @@ Future<void> _loadFonts() async {
     }
     await loader.load();
   }
+  // The phone's own font, for Latin letters and digits.
+  final cache = '${File(Platform.resolvedExecutable).parent.parent.parent.path}/material_fonts';
+  final roboto = FontLoader('sans-serif');
+  for (final f in const ['Roboto-Regular.ttf', 'Roboto-Medium.ttf', 'Roboto-Bold.ttf']) {
+    roboto.addFont(File('$cache/$f').readAsBytes().then(ByteData.sublistView));
+  }
+  await roboto.load();
 }
 
 /// Every screen size, language and theme must lay out without overflow.
@@ -97,7 +104,7 @@ void main() {
   for (final (name, size, theme, language, text) in [
     ('sepia-am', const Size(360, 780), AppTheme.sepia(), 'am', 1.0),
     ('dark-en', const Size(360, 780), AppTheme.dark(), 'en', 1.0),
-    ('light-ar', const Size(360, 780), AppTheme.light(), 'ar', 1.0),
+    ('light-ar', const Size(360, 780), AppTheme.light(arabic: true), 'ar', 1.0),
     ('small-big-text', const Size(320, 568), AppTheme.light(), 'am', 1.3),
     ('landscape', const Size(780, 360), AppTheme.sepia(), 'en', 1.0),
   ]) {

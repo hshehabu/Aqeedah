@@ -91,9 +91,6 @@ class AppLocalizationsAm extends AppLocalizations {
   String get forward10 => '10 ሰከንድ ወደፊት';
 
   @override
-  String get goToStartPage => 'የክፍሉ መጀመሪያ';
-
-  @override
   String get settings => 'ማስተካከያ';
 
   @override

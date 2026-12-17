@@ -15,7 +15,8 @@ class AqeedahApp extends ConsumerWidget {
     // Only what the app shell needs: other settings must not rebuild every page.
     final theme = ref.watch(settingsProvider.select((s) => s.theme));
     final languageCode = ref.watch(settingsProvider.select((s) => s.languageCode));
-    final (light, dark, mode) = AppTheme.forPreference(theme);
+    final language = languageCode ?? WidgetsBinding.instance.platformDispatcher.locale.languageCode;
+    final (light, dark, mode) = AppTheme.forPreference(theme, arabic: language == 'ar');
     return MaterialApp(
       onGenerateTitle: (c) => AppLocalizations.of(c).appTitle,
       debugShowCheckedModeBanner: false,

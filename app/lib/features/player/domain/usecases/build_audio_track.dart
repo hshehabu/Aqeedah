@@ -1,16 +1,13 @@
 import '../../../lessons/domain/entities/lesson.dart';
 import '../entities/playback.dart';
 
-/// Plays the downloaded file when there is one, otherwise streams from the host.
+/// What the player and the lock screen need to play a lesson from [uri].
 class BuildAudioTrack {
-  const BuildAudioTrack({required this.remoteUris});
+  const BuildAudioTrack();
 
-  /// Every address of a lesson, in the order to try them.
-  final List<Uri> Function(String file) remoteUris;
-
-  AudioTrack call(Lesson lesson, {String? localPath}) => AudioTrack(
+  AudioTrack call(Lesson lesson, Uri uri) => AudioTrack(
     id: '${lesson.id}',
-    uris: localPath != null ? [Uri.file(localPath)] : remoteUris(lesson.audioFile),
+    uri: uri,
     title: '${lesson.kitab.title} · ${lesson.number}',
     duration: lesson.duration,
   );
