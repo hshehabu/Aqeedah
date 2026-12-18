@@ -7,6 +7,8 @@ import '../../../downloads/presentation/widgets/download_button.dart';
 import '../../../player/presentation/pages/lesson_page.dart';
 import '../../../player/presentation/player_providers.dart';
 import '../../../progress/presentation/progress_providers.dart';
+import '../../../settings/domain/entities/app_settings.dart';
+import '../../../settings/presentation/settings_providers.dart';
 import '../../../study/presentation/study_providers.dart';
 import '../../domain/entities/lesson.dart';
 import 'number_tile.dart';
@@ -27,7 +29,9 @@ class LessonTile extends ConsumerWidget {
     final listened = ref.watch(progressProvider.select((s) => s.positionOf(lesson.id)));
     final current = ref.watch(playerProvider.select((s) => s.lesson == lesson));
     final fraction = (listened.inSeconds / lesson.duration.inSeconds).clamp(0.0, 1.0);
-    final meta = '${t.pageN(lesson.printedStartPage)} · ${t.minutes(lesson.duration.inMinutes)}';
+    final pages = ref.watch(settingsProvider.select((s) => s.mode == StudyMode.kitab));
+    final minutes = t.minutes(lesson.duration.inMinutes);
+    final meta = pages ? '${t.pageN(lesson.printedStartPage)} · $minutes' : minutes;
 
     return Material(
       color: current ? p.secondaryNeutral : p.controlSurface,

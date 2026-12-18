@@ -77,6 +77,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fullKitab => 'Full kitab';
 
   @override
+  String get modeAudio => 'Audio';
+
+  @override
+  String get modeKitab => 'Kitab';
+
+  @override
   String get speed => 'Speed';
 
   @override
@@ -96,9 +102,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get language => 'Language';
-
-  @override
-  String get systemLanguage => 'Phone language';
 
   @override
   String get appearance => 'Appearance';
@@ -187,16 +190,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get upNext => 'Up next';
 
   @override
-  String lockedTitle(int n) {
-    return 'Lesson $n isn\'t open yet';
-  }
-
-  @override
-  String get lockedBody => 'Step by step is on: lessons open in order.';
-
-  @override
-  String continueLessonN(int n) {
-    return 'Continue with lesson $n';
+  String finishFirst(int n) {
+    return 'Finish lesson $n first';
   }
 
   @override
@@ -205,9 +200,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get everyDay => 'Every day';
-
-  @override
-  String get changeInSettings => 'Change in settings';
 
   @override
   String get phoneStorage => 'Phone';

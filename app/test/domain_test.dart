@@ -106,7 +106,7 @@ void main() {
     test('a track carries what the lock screen shows', () {
       final track = const BuildAudioTrack()(lessons[0], Uri.file('/data/lessons/1.mp4'));
       expect(track.id, '1001');
-      expect(track.title, endsWith('· 1'));
+      expect(track.title, startsWith('الدرس 1 · '));
     });
     test('SeekTarget clamps to the lesson', () {
       const seek = SeekTarget();

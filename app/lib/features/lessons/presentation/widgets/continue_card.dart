@@ -84,18 +84,16 @@ class ContinueCard extends ConsumerWidget {
                 ),
               ),
               const SizedBox(width: 14),
-              IgnorePointer(
-                child: FilledButton(
-                  onPressed: () {},
-                  style: FilledButton.styleFrom(
-                    padding: EdgeInsets.zero,
-                    minimumSize: const Size(44, 44),
-                    shape: const CircleBorder(),
-                    backgroundColor: AppPalette.light.primary,
-                    foregroundColor: Colors.white,
-                  ),
-                  child: const Icon(Icons.play_arrow_rounded, size: 24),
+              FilledButton(
+                onPressed: () => LessonPage.open(context, lesson.id, play: true),
+                style: FilledButton.styleFrom(
+                  padding: EdgeInsets.zero,
+                  minimumSize: const Size(44, 44),
+                  shape: const CircleBorder(),
+                  backgroundColor: AppPalette.light.primary,
+                  foregroundColor: Colors.white,
                 ),
+                child: const Icon(Icons.play_arrow_rounded, size: 24),
               ),
             ],
           ),

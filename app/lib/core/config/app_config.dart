@@ -42,6 +42,9 @@ abstract final class ContentConfig {
   /// Its cover, made by ../tools/make-covers.py.
   static String coverAsset(String id) => 'assets/covers/$id.webp';
 
+  /// The title in the middle of a square, made by ../tools/make-now-playing.py: the notification cuts off the sides.
+  static String nowPlayingAsset(String id) => 'assets/now/$id.webp';
+
   static const logoAsset = 'assets/brand/sheikh_logo.jpg';
 }
 

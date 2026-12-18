@@ -2,8 +2,11 @@ import 'package:flutter/foundation.dart';
 
 enum ThemePreference { system, light, dark, sepia }
 
-/// When a lesson ends: stop, go on to the next one (and around again), or play it again.
+/// When a lesson ends while only listening: stop, go on to the next one (and around again), or play it again.
 enum LessonRepeat { off, all, one }
+
+/// How a lesson opens: with the pages of the kitab (default), or only to listen.
+enum StudyMode { audio, kitab }
 
 @immutable
 class AppSettings {
@@ -16,6 +19,7 @@ class AppSettings {
     this.reminderOn = false,
     this.reminderMinutes = defaultReminder,
     this.reminderDays = everyDay,
+    this.mode = StudyMode.kitab,
   });
 
   final ThemePreference theme;
@@ -40,6 +44,8 @@ class AppSettings {
   static const defaultReminder = 20 * 60;
   static const everyDay = {1, 2, 3, 4, 5, 6, 7};
 
+  final StudyMode mode;
+
   static const supportedLanguages = ['am', 'ar', 'en'];
 
   AppSettings copyWith({
@@ -51,6 +57,7 @@ class AppSettings {
     bool? reminderOn,
     int? reminderMinutes,
     Set<int>? reminderDays,
+    StudyMode? mode,
   }) => AppSettings(
     theme: theme ?? this.theme,
     languageCode: languageCode != null ? languageCode() : this.languageCode,
@@ -60,5 +67,6 @@ class AppSettings {
     reminderOn: reminderOn ?? this.reminderOn,
     reminderMinutes: reminderMinutes ?? this.reminderMinutes,
     reminderDays: reminderDays ?? this.reminderDays,
+    mode: mode ?? this.mode,
   );
 }

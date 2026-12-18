@@ -1,3 +1,4 @@
+import '../../../../core/config/app_config.dart';
 import '../../../lessons/domain/entities/lesson.dart';
 import '../entities/playback.dart';
 
@@ -8,7 +9,9 @@ class BuildAudioTrack {
   AudioTrack call(Lesson lesson, Uri uri) => AudioTrack(
     id: '${lesson.id}',
     uri: uri,
-    title: '${lesson.kitab.title} · ${lesson.number}',
+    title: 'الدرس ${lesson.number} · ${lesson.kitab.title}',
+    subtitle: 'الشيخ محمد زين آدم',
+    picture: ContentConfig.nowPlayingAsset(lesson.kitab.id),
     duration: lesson.duration,
   );
 }

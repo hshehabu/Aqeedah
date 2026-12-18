@@ -76,6 +76,12 @@ class AppLocalizationsAm extends AppLocalizations {
   String get fullKitab => 'ሙሉ ኪታቡ';
 
   @override
+  String get modeAudio => 'ድምፅ';
+
+  @override
+  String get modeKitab => 'ኪታብ';
+
+  @override
   String get speed => 'ፍጥነት';
 
   @override
@@ -95,9 +101,6 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get language => 'ቋንቋ';
-
-  @override
-  String get systemLanguage => 'የስልኩ ቋንቋ';
 
   @override
   String get appearance => 'ገጽታ';
@@ -180,16 +183,8 @@ class AppLocalizationsAm extends AppLocalizations {
   String get upNext => 'ቀጣዩ ክፍል';
 
   @override
-  String lockedTitle(int n) {
-    return 'ክፍል $n ገና አልተከፈተም';
-  }
-
-  @override
-  String get lockedBody => 'ደረጃ በደረጃ በርቷል፤ ክፍሎች በቅደም ተከተል ይከፈታሉ።';
-
-  @override
-  String continueLessonN(int n) {
-    return 'በክፍል $n ይቀጥሉ';
+  String finishFirst(int n) {
+    return 'መጀመሪያ ክፍል $n ይጨርሱ';
   }
 
   @override
@@ -197,9 +192,6 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get everyDay => 'በየቀኑ';
-
-  @override
-  String get changeInSettings => 'ከማስተካከያ ይቀይሩ';
 
   @override
   String get phoneStorage => 'ስልክ';

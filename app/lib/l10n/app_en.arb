@@ -57,6 +57,8 @@
   "repeatAll": "Repeat all",
   "repeatOne": "Repeat this lesson",
   "fullKitab": "Full kitab",
+  "modeAudio": "Audio",
+  "modeKitab": "Kitab",
   "speed": "Speed",
   "previousLesson": "Previous lesson",
   "nextLesson": "Next lesson",
@@ -64,7 +66,6 @@
   "forward10": "Forward 10 seconds",
   "settings": "Settings",
   "language": "Language",
-  "systemLanguage": "Phone language",
   "appearance": "Appearance",
   "themeSystem": "Auto",
   "themeLight": "Light",
@@ -126,17 +127,8 @@
     }
   },
   "upNext": "Up next",
-  "lockedTitle": "Lesson {n} isn't open yet",
-  "@lockedTitle": {
-    "placeholders": {
-      "n": {
-        "type": "int"
-      }
-    }
-  },
-  "lockedBody": "Step by step is on: lessons open in order.",
-  "continueLessonN": "Continue with lesson {n}",
-  "@continueLessonN": {
+  "finishFirst": "Finish lesson {n} first",
+  "@finishFirst": {
     "placeholders": {
       "n": {
         "type": "int"
@@ -145,7 +137,6 @@
   },
   "finishThisFirst": "The next lesson opens when you finish this one",
   "everyDay": "Every day",
-  "changeInSettings": "Change in settings",
   "phoneStorage": "Phone",
   "memoryCard": "Memory card",
   "freeSpace": "{gb} GB free",

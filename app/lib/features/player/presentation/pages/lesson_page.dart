@@ -6,12 +6,16 @@ import '../../../../core/config/app_config.dart';
 import '../../../../core/theme/app_palette.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../../downloads/presentation/widgets/download_button.dart';
+import '../../../lessons/domain/entities/lesson.dart';
 import '../../../lessons/presentation/providers/lessons_providers.dart';
+import '../../../settings/domain/entities/app_settings.dart';
+import '../../../settings/presentation/settings_providers.dart';
 import '../player_providers.dart';
 import '../widgets/full_kitab_cover.dart';
 import '../widgets/kitab_scaffold.dart';
 import '../widgets/kitab_view.dart';
 import '../widgets/player_panel.dart';
+import 'audio_page.dart';
 import 'kitab_reader_page.dart';
 import '../../../study/presentation/study_providers.dart';
 import '../../../settings/presentation/pages/settings_page.dart';
@@ -24,7 +28,9 @@ class LessonPage extends ConsumerStatefulWidget {
 
   final int lessonId;
 
-  static Future<void> open(BuildContext context, int lessonId) {
+  /// Opens the lesson the way chosen on the home page, or with the [kitab] in any case.
+  /// Without the kitab it waits for the play button, unless that was what was tapped ([play]).
+  static Future<void> open(BuildContext context, int lessonId, {bool? kitab, bool play = false}) {
     // Step by step: a lesson that is not open yet offers the one the student is at, or the
     // settings, where step by step is turned off.
     final container = ProviderScope.containerOf(context, listen: false);
@@ -32,16 +38,21 @@ class LessonPage extends ConsumerStatefulWidget {
     if (at != null) {
       return showLockedSheet(
         context,
-        lesson: container.read(lessonsProvider).requireValue.firstWhere((l) => l.id == lessonId),
+        lessonNumber: container.read(lessonsProvider).requireValue.firstWhere((l) => l.id == lessonId).number,
         at: at,
-        goOn: () => context.mounted ? open(context, at.id) : null,
+        goOn: () => context.mounted ? open(context, at.id, kitab: kitab, play: true) : null,
         settings: () => context.mounted ? SettingsPage.open(context, showSteps: true) : null,
       );
     }
     // Otherwise the route restores focus to the search field on the way back,
     // popping the keyboard up on the home page.
     FocusManager.instance.primaryFocus?.unfocus();
-    return Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => LessonPage(lessonId: lessonId)));
+    final pages = kitab ?? container.read(settingsProvider).mode == StudyMode.kitab;
+    return Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => pages ? LessonPage(lessonId: lessonId) : AudioPage(lessonId: lessonId, play: play),
+      ),
+    );
   }
 
   @override
@@ -52,6 +63,9 @@ class _LessonPageState extends ConsumerState<LessonPage> {
   /// False until the player has moved to this page's lesson. Until then the lesson that
   /// was playing before must not show, or the kitab opens at its page and then jumps.
   bool _arrived = false;
+
+  /// Stays when the audio is closed: then only the kitab is left.
+  Lesson? _shown;
 
   /// The page in view, where the full kitab opens, and the lesson it belongs to.
   int? _page, _pageOf;
@@ -72,7 +86,9 @@ class _LessonPageState extends ConsumerState<LessonPage> {
     final p = AppPalette.of(context);
     final playing = ref.watch(playerProvider.select((s) => s.lesson));
     if (playing?.id == widget.lessonId) _arrived = true;
-    final lesson = (_arrived ? playing : null) ?? ref.watch(lessonByIdProvider(widget.lessonId));
+    if (_arrived && playing != null) _shown = playing;
+    final closed = _arrived && playing == null;
+    final lesson = _shown ?? ref.watch(lessonByIdProvider(widget.lessonId));
     final subtitle = lesson?.kitab.title ?? '';
 
     if (lesson == null) return const Scaffold(body: SizedBox());
@@ -143,7 +159,11 @@ class _LessonPageState extends ConsumerState<LessonPage> {
         fitWidth: landscape,
         focus: focus,
       ),
-      controls: (landscape) => PlayerPanel(compact: landscape),
+      controls: (landscape) => AnimatedSize(
+        duration: const Duration(milliseconds: 200),
+        alignment: Alignment.topCenter,
+        child: closed ? ListenBar(lesson: lesson) : PlayerPanel(compact: landscape),
+      ),
     );
   }
 }

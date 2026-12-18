@@ -214,6 +214,18 @@ abstract class AppLocalizations {
   /// **'Full kitab'**
   String get fullKitab;
 
+  /// No description provided for @modeAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio'**
+  String get modeAudio;
+
+  /// No description provided for @modeKitab.
+  ///
+  /// In en, this message translates to:
+  /// **'Kitab'**
+  String get modeKitab;
+
   /// No description provided for @speed.
   ///
   /// In en, this message translates to:
@@ -255,12 +267,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Language'**
   String get language;
-
-  /// No description provided for @systemLanguage.
-  ///
-  /// In en, this message translates to:
-  /// **'Phone language'**
-  String get systemLanguage;
 
   /// No description provided for @appearance.
   ///
@@ -400,23 +406,11 @@ abstract class AppLocalizations {
   /// **'Up next'**
   String get upNext;
 
-  /// No description provided for @lockedTitle.
+  /// No description provided for @finishFirst.
   ///
   /// In en, this message translates to:
-  /// **'Lesson {n} isn\'t open yet'**
-  String lockedTitle(int n);
-
-  /// No description provided for @lockedBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Step by step is on: lessons open in order.'**
-  String get lockedBody;
-
-  /// No description provided for @continueLessonN.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue with lesson {n}'**
-  String continueLessonN(int n);
+  /// **'Finish lesson {n} first'**
+  String finishFirst(int n);
 
   /// No description provided for @finishThisFirst.
   ///
@@ -429,12 +423,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Every day'**
   String get everyDay;
-
-  /// No description provided for @changeInSettings.
-  ///
-  /// In en, this message translates to:
-  /// **'Change in settings'**
-  String get changeInSettings;
 
   /// No description provided for @phoneStorage.
   ///

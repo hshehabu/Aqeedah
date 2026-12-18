@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../features/lessons/presentation/pages/home_page.dart';
 import '../features/lessons/presentation/providers/lessons_providers.dart';
+import '../features/player/presentation/notification_sync.dart';
 import '../features/player/presentation/pages/lesson_page.dart';
 import '../features/reminder/presentation/reminder_providers.dart';
 import '../features/settings/presentation/settings_providers.dart';
@@ -50,6 +51,7 @@ class _AqeedahAppState extends ConsumerState<AqeedahApp> {
   @override
   Widget build(BuildContext context) {
     ref.watch(reminderSyncProvider); // keeps the daily reminder in step
+    ref.watch(notificationSyncProvider); // and the buttons of the playback notification
     // Only what the app shell needs: other settings must not rebuild every page.
     final theme = ref.watch(settingsProvider.select((s) => s.theme));
     final languageCode = ref.watch(settingsProvider.select((s) => s.languageCode));

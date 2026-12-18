@@ -15,6 +15,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
   static const _kReminderOn = 'settings.reminderOn.v1';
   static const _kReminderAt = 'settings.reminderAt.v1';
   static const _kReminderDays = 'settings.reminderDays.v1';
+  static const _kMode = 'settings.mode.v1';
 
   @override
   AppSettings load() {
@@ -31,6 +32,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
       reminderOn: _prefs.getBool(_kReminderOn) ?? false,
       reminderMinutes: _prefs.getInt(_kReminderAt) ?? AppSettings.defaultReminder,
       reminderDays: days.isEmpty ? AppSettings.everyDay : days,
+      mode: StudyMode.values.asNameMap()[_prefs.getString(_kMode)] ?? StudyMode.kitab,
     );
   }
 
@@ -44,5 +46,6 @@ class SettingsRepositoryImpl implements SettingsRepository {
     await _prefs.setBool(_kReminderOn, s.reminderOn);
     await _prefs.setInt(_kReminderAt, s.reminderMinutes);
     await _prefs.setStringList(_kReminderDays, [for (final d in s.reminderDays) '$d']);
+    await _prefs.setString(_kMode, s.mode.name);
   }
 }
