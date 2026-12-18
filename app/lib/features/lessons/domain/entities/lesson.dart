@@ -29,6 +29,10 @@ class Lesson {
   /// File name of a downloaded lesson, e.g. "6014.mp3".
   String get localName => '$id.${audioFile.split('.').last}';
 
+  /// Where a download is kept inside the app's folder, named for people.
+  String get savedAs =>
+      '${kitab.number} ${kitab.title}/الدرس ${'$number'.padLeft(2, '0')}.${audioFile.split('.').last}';
+
   final Duration duration;
   final int sizeBytes;
 

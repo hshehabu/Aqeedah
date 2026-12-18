@@ -21,10 +21,11 @@ class LessonTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
     final p = AppPalette.of(context);
-    final done = ref.watch(progressProvider.select((s) => s.completed.contains(lesson.id)));
+    final locked = ref.watch(lockedByProvider(lesson.id)) != null;
+    // Started or finished out of order earlier: shown again when its turn comes.
+    final done = ref.watch(progressProvider.select((s) => s.completed.contains(lesson.id))) && !locked;
     final listened = ref.watch(progressProvider.select((s) => s.positionOf(lesson.id)));
     final current = ref.watch(playerProvider.select((s) => s.lesson == lesson));
-    final locked = ref.watch(lockedByProvider(lesson.id)) != null;
     final fraction = (listened.inSeconds / lesson.duration.inSeconds).clamp(0.0, 1.0);
     final meta = '${t.pageN(lesson.printedStartPage)} · ${t.minutes(lesson.duration.inMinutes)}';
 
@@ -66,7 +67,7 @@ class LessonTile extends ConsumerWidget {
                       Row(
                         children: [Text(meta, maxLines: 1, style: TextStyle(fontSize: 12, color: p.muted))],
                       ),
-                      if (fraction >= 0.01 && !done)
+                      if (fraction >= 0.01 && !done && !locked)
                         Padding(
                           padding: const EdgeInsets.only(top: 4),
                           child: LinearProgressIndicator(

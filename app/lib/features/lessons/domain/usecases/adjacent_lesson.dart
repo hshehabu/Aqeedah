@@ -4,6 +4,9 @@ import '../entities/lesson.dart';
 class AdjacentLesson {
   const AdjacentLesson();
 
+  /// Whether the two are taught from the same kitab.
+  bool together(Lesson a, Lesson b) => a.kitab == b.kitab;
+
   Lesson? call(List<Lesson> lessons, Lesson current, int direction) {
     final i = lessons.indexOf(current) + direction;
     if (i < 0 || i >= lessons.length) return null;
