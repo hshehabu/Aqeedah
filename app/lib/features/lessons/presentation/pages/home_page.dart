@@ -13,7 +13,6 @@ import '../../../settings/presentation/pages/settings_page.dart';
 import '../providers/lessons_providers.dart';
 import '../widgets/continue_card.dart';
 import '../widgets/kitab_card.dart';
-import '../widgets/mode_switch.dart';
 
 /// A shelf of the kitabs, as cards with their covers.
 class HomePage extends ConsumerWidget {
@@ -52,12 +51,6 @@ class HomePage extends ConsumerWidget {
                             padding: const EdgeInsets.fromLTRB(_side, 8, _side, 6),
                             sliver: SliverToBoxAdapter(child: ContinueCard(lesson: last)),
                           ),
-                        const SliverPadding(
-                          padding: EdgeInsets.fromLTRB(_side, 8, _side, 4),
-                          sliver: SliverToBoxAdapter(
-                            child: Align(alignment: AlignmentDirectional.centerStart, child: ModeSwitch()),
-                          ),
-                        ),
                         SliverPadding(
                           padding: const EdgeInsets.fromLTRB(_side, 8, _side, 0),
                           sliver: SliverGrid.builder(

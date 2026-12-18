@@ -17,6 +17,7 @@ import '../../domain/entities/kitab.dart';
 import '../../domain/entities/lesson.dart';
 import '../providers/lessons_providers.dart';
 import '../widgets/lesson_tile.dart';
+import '../widgets/mode_switch.dart';
 
 /// One kitab: its cover and progress, then a card for every lesson. Opens at the lesson last listened to.
 class KitabPage extends ConsumerStatefulWidget {
@@ -39,7 +40,7 @@ class _KitabPageState extends ConsumerState<KitabPage> {
   bool _scrolled = false, _titleInBar = false;
 
   // Rough heights used only to jump near a lesson that is not built yet.
-  static const _headerHeight = 180.0;
+  static const _headerHeight = 224.0;
   static const _rowHeight = 68.0;
 
   @override
@@ -141,8 +142,22 @@ class _KitabPageState extends ConsumerState<KitabPage> {
                       controller: _scroll,
                       slivers: [
                         SliverToBoxAdapter(child: _Header(book: book)),
+                        // Stays in view over the lessons: it tells how they open.
+                        PinnedHeaderSliver(
+                          child: ColoredBox(
+                            color: Theme.of(context).scaffoldBackgroundColor,
+                            child: const Padding(
+                              padding: EdgeInsets.fromLTRB(16, 8, 16, 8),
+                              child: Align(
+                                alignment: AlignmentDirectional.centerStart,
+                                heightFactor: 1,
+                                child: ModeSwitch(),
+                              ),
+                            ),
+                          ),
+                        ),
                         SliverPadding(
-                          padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
                           sliver: SliverList.separated(
                             itemCount: book.lessons.length,
                             itemBuilder: (_, i) {
