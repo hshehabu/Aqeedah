@@ -55,8 +55,7 @@ class _AqeedahAppState extends ConsumerState<AqeedahApp> {
     // Only what the app shell needs: other settings must not rebuild every page.
     final theme = ref.watch(settingsProvider.select((s) => s.theme));
     final languageCode = ref.watch(settingsProvider.select((s) => s.languageCode));
-    final language = languageCode ?? WidgetsBinding.instance.platformDispatcher.locale.languageCode;
-    final (light, dark, mode) = AppTheme.forPreference(theme, arabic: language == 'ar');
+    final (light, dark, mode) = AppTheme.forPreference(theme, arabic: languageCode == 'ar');
     return MaterialApp(
       navigatorKey: _navigator,
       onGenerateTitle: (c) => AppLocalizations.of(c).appTitle,
@@ -64,7 +63,7 @@ class _AqeedahAppState extends ConsumerState<AqeedahApp> {
       theme: light,
       darkTheme: dark,
       themeMode: mode,
-      locale: languageCode == null ? null : Locale(languageCode),
+      locale: Locale(languageCode),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [
         AppLocalizations.delegate,
@@ -72,9 +71,6 @@ class _AqeedahAppState extends ConsumerState<AqeedahApp> {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      // Other phone languages fall back to Amharic, the language of the dars.
-      localeResolutionCallback: (device, supported) =>
-          supported.firstWhere((l) => l.languageCode == device?.languageCode, orElse: () => const Locale('am')),
       home: const HomePage(),
     );
   }
