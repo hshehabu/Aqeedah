@@ -13,6 +13,7 @@ class Lesson {
     required this.sizeBytes,
     required this.startPage,
     this.lastPage,
+    this.startLine,
   });
 
   final Kitab kitab;
@@ -41,6 +42,10 @@ class Lesson {
 
   /// Last page of this lesson: where the next one starts. Null: to the end of the kitab.
   final int? lastPage;
+
+  /// Where on [startPage] the Sheikh begins to read, as shares of the page's height.
+  /// Null: not known for certain.
+  final ({double top, double bottom})? startLine;
 
   int get printedStartPage => kitab.printedPage(startPage);
 

@@ -29,6 +29,7 @@ made = {
     'ubudiyyah': title(A + 'ubudiyyah.webp', (90, 84, 350, 185), (30, 53, 92), True),
     'usul-sunnah': title(A + 'usul-sunnah.webp', (65, 140, 385, 318), (106, 33, 45), True),
     'wasitiyya': title(A + 'wasitiyya.webp', (40, 155, 440, 268), (122, 70, 28), False),
+    'barbahari': title(A + 'barbahari.webp', (66, 66, 396, 201), (98, 42, 18), True),
 }
 p = Image.open(A + 'shubuhat.webp').convert('RGB').crop((0, 0, 480, 420)).resize((SIDE, 630), Image.LANCZOS)   # an ornate cover: as it is
 o = Image.new('RGB', (SIDE, SIDE), (48, 34, 28)); o.paste(p, (0, 45)); made['shubuhat'] = o

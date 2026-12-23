@@ -152,6 +152,7 @@ class _LessonPageState extends ConsumerState<LessonPage> {
         key: ValueKey(lesson.id),
         kitab: lesson.kitab,
         startPage: lesson.startPage,
+        startLine: lesson.startLine,
         firstPage: lesson.startPage,
         lastPage: lesson.lastPage,
         onPageChanged: (page) => _page = page,

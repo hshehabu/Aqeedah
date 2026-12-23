@@ -15,6 +15,11 @@ BulkView _watch(WidgetRef ref, List<Lesson> lessons) {
 
 String _mb(int bytes) => (bytes / (1024 * 1024)).round().toString();
 
+/// "756 MB", or "356 of 756 MB" once something is here. Rounded down, so that it never says
+/// "756 of 756" before the last byte.
+String _amount(AppLocalizations t, BulkView v) =>
+    v.got < 1024 * 1024 ? t.megabytes(_mb(v.size)) : t.downloadSize('${v.got ~/ (1024 * 1024)}', _mb(v.size));
+
 /// One quiet line in a book's header: "Download all", then the megabytes with pause and
 /// cancel, then "Downloaded". The height never changes, so nothing below it moves.
 class BulkDownloadLine extends ConsumerWidget {
@@ -50,7 +55,7 @@ class BulkDownloadLine extends ConsumerWidget {
                     TextSpan(
                       text: t.downloadAll,
                       style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: p.primary),
-                      children: [TextSpan(text: ' · ${t.megabytes(_mb(v.size))}', style: muted)],
+                      children: [TextSpan(text: ' · ${_amount(t, v)}', style: muted)],
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -73,7 +78,7 @@ class BulkDownloadLine extends ConsumerWidget {
         children: [
           Expanded(
             child: Text(
-              t.downloadSize(_mb(v.got), _mb(v.size)),
+              t.downloadSize('${v.got ~/ (1024 * 1024)}', _mb(v.size)),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: isPaused ? p.muted : p.primary),

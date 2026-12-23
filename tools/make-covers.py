@@ -1,5 +1,5 @@
 # Covers for the home cards: app/assets/covers/<id>.webp.   py tools/make-covers.py
-# Three kitabs have a real coloured cover. The others start with a black-on-white title page:
+# Some kitabs have a real coloured cover. The others start with a black-on-white title page:
 # its own lettering is printed in cream on a cloth colour.
 import os, sys
 import pypdfium2 as P
@@ -17,6 +17,7 @@ COVERS = {
     'wasitiyya': (1, None, (0, 0, .975, 1)),
     'ubudiyyah': (1, (34, 56, 94), (.14, .06, .86, .96)),
     'ahbash': (2, (92, 66, 40), (.08, .07, .92, .95)),
+    'barbahari': (1, None, (.005, .005, .985, .985)),
 }
 os.makedirs(ROOT + '/app/assets/covers', exist_ok=True)
 for name, (page, cloth, box) in COVERS.items():

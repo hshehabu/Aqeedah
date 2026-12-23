@@ -63,9 +63,9 @@ void main() {
     final all = (json['lessons'] as List).cast<Map<String, dynamic>>().map((j) => lessonFromJson(j, byNumber)).toList();
     expect(
       {for (final b in const GroupByKitab()(kutub, all)) b.kitab.id: b.lessons.length},
-      {'droos': 7, 'thalatha': 7, 'shubuhat': 21, 'usul-sunnah': 8, 'wasitiyya': 20, 'ubudiyyah': 37, 'ahbash': 7},
+      {'droos': 7, 'thalatha': 7, 'shubuhat': 21, 'usul-sunnah': 8, 'wasitiyya': 20, 'ubudiyyah': 37, 'ahbash': 7, 'barbahari': 45},
     );
-    expect(all.map((l) => l.id).toSet(), hasLength(107));
+    expect(all.map((l) => l.id).toSet(), hasLength(152));
     for (final k in kutub) {
       expect(File(k.asset).existsSync(), isTrue, reason: k.asset);
     }
