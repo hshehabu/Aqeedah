@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../reminder/domain/reminder.dart';
+
 enum ThemePreference { system, light, dark, sepia }
 
 /// When a lesson ends while only listening: stop, go on to the next one (and around again), or play it again.
@@ -16,9 +18,10 @@ class AppSettings {
     this.speed = 1.0,
     this.repeat = LessonRepeat.off,
     this.stepByStep = false,
-    this.reminderOn = false,
-    this.reminderMinutes = defaultReminder,
-    this.reminderDays = everyDay,
+    this.keepAwake = false,
+    this.kitabOrder = const [],
+    this.kitabList = false,
+    this.reminders = const {},
     this.mode = StudyMode.kitab,
   });
 
@@ -37,14 +40,17 @@ class AppSettings {
   /// Each lesson opens after the one before is finished (see StepByStep).
   final bool stepByStep;
 
-  /// The reminder, its time in minutes after midnight, and its days (1 = Monday, as in DateTime).
-  final bool reminderOn;
-  final int reminderMinutes;
-  final Set<int> reminderDays;
+  /// The screen stays on inside a lesson and in the full kitab.
+  final bool keepAwake;
 
-  /// 8 in the evening, after the day's work and prayers.
-  static const defaultReminder = 20 * 60;
-  static const everyDay = {1, 2, 3, 4, 5, 6, 7};
+  /// The numbers of the kitabs as the student put them on the shelf; empty: the order of study.
+  final List<int> kitabOrder;
+
+  /// The kitabs under each other in a list, instead of their covers in a grid.
+  final bool kitabList;
+
+  /// Kitab number -> when to be reminded of it. A kitab without one has no reminder.
+  final Map<int, Reminder> reminders;
 
   final StudyMode mode;
 
@@ -56,9 +62,10 @@ class AppSettings {
     double? speed,
     LessonRepeat? repeat,
     bool? stepByStep,
-    bool? reminderOn,
-    int? reminderMinutes,
-    Set<int>? reminderDays,
+    bool? keepAwake,
+    List<int>? kitabOrder,
+    bool? kitabList,
+    Map<int, Reminder>? reminders,
     StudyMode? mode,
   }) => AppSettings(
     theme: theme ?? this.theme,
@@ -66,9 +73,10 @@ class AppSettings {
     speed: speed ?? this.speed,
     repeat: repeat ?? this.repeat,
     stepByStep: stepByStep ?? this.stepByStep,
-    reminderOn: reminderOn ?? this.reminderOn,
-    reminderMinutes: reminderMinutes ?? this.reminderMinutes,
-    reminderDays: reminderDays ?? this.reminderDays,
+    keepAwake: keepAwake ?? this.keepAwake,
+    kitabOrder: kitabOrder ?? this.kitabOrder,
+    kitabList: kitabList ?? this.kitabList,
+    reminders: reminders ?? this.reminders,
     mode: mode ?? this.mode,
   );
 }

@@ -1,10 +1,9 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:aqeedah/core/theme/app_icons.dart';
 import 'package:aqeedah/app/theme/app_theme.dart';
 import 'package:aqeedah/core/storage/preferences_provider.dart';
 import 'package:aqeedah/core/utils/ethiopian_time.dart';
@@ -17,9 +16,12 @@ import 'package:aqeedah/features/player/domain/entities/playback.dart';
 import 'package:aqeedah/features/player/presentation/pages/audio_page.dart';
 import 'package:aqeedah/features/player/presentation/player_providers.dart';
 import 'package:aqeedah/features/reminder/presentation/widgets/time_wheel.dart';
-import 'package:aqeedah/features/study/presentation/study_providers.dart';
+import 'package:aqeedah/features/study/presentation/locked_sheet.dart';
 import 'package:aqeedah/l10n/gen/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'app_fonts.dart';
+import 'kitab_media.dart';
 
 class _NoPreferences implements SharedPreferencesWithCache {
   @override
@@ -32,7 +34,7 @@ class _NoDownloads extends DownloadsController {
   Future<Map<int, DownloadStatus>> build() async => {};
 }
 
-const _kitab = Kitab(number: 1, id: 'wasitiyya', title: 'العقيدة الواسطية');
+const _kitab = Kitab(number: 1, id: 'wasitiyya', title: 'العقيدة الواسطية', pdfBytes: 1233661);
 
 Lesson _lesson(int n) => Lesson(
   kitab: _kitab,
@@ -55,20 +57,8 @@ class _Player extends PlayerController {
 }
 
 void main() {
-  setUpAll(() async {
-    Future<ByteData> read(String f) async => ByteData.sublistView(await File(f).readAsBytes());
-    for (final (family, files) in [
-      ('Amiri', ['Amiri-Regular.ttf', 'Amiri-Bold.ttf']),
-      ('Tajawal', ['Tajawal-Regular.ttf', 'Tajawal-Medium.ttf']),
-      ('NotoSansEthiopic', ['NotoSansEthiopic-Regular.ttf', 'NotoSansEthiopic-Medium.ttf']),
-    ]) {
-      final loader = FontLoader(family);
-      for (final f in files) {
-        loader.addFont(read('assets/fonts/ui/$f'));
-      }
-      await loader.load();
-    }
-  });
+  setUpAll(useKitabs);
+  setUpAll(loadAppFonts);
 
   Widget app(Widget home, {String language = 'am', ThemeData? theme}) => ProviderScope(
     overrides: [
@@ -109,10 +99,10 @@ void main() {
       await tester.pump();
       await shot(tester, 'audio-$language');
       expect(tester.takeException(), isNull, reason: '$size');
-      await tester.tap(find.byIcon(Icons.skip_next_rounded));
+      await tester.tap(find.byIcon(AppIcons.next));
       await tester.pump();
       expect(_opened, isEmpty);
-      await tester.tap(find.byIcon(Icons.play_arrow_rounded));
+      await tester.tap(find.byIcon(AppIcons.play));
       await tester.pump();
       expect(_opened, [3]);
     }
@@ -128,8 +118,7 @@ void main() {
         Scaffold(
           body: Builder(
             builder: (context) => TextButton(
-              onPressed: () =>
-                  showLockedSheet(context, lessonNumber: 5, at: _lesson(2), goOn: () => went++, settings: () {}),
+              onPressed: () => showLockedSheet(context, lessonNumber: 5, at: _lesson(2), goOn: () => went++),
               child: const Text('x'),
             ),
           ),
@@ -139,7 +128,7 @@ void main() {
     await tester.tap(find.text('x'));
     await tester.pumpAndSettle();
     await shot(tester, 'locked');
-    await tester.tap(find.byIcon(Icons.play_arrow_rounded));
+    await tester.tap(find.byIcon(AppIcons.play));
     await tester.pumpAndSettle();
     expect(went, 1);
   });
@@ -158,24 +147,51 @@ void main() {
     tester.view.devicePixelRatio = 2;
     tester.view.physicalSize = const Size(412, 400) * 2;
     addTearDown(tester.view.reset);
-    var at = 17 * 60;
-    await tester.pumpWidget(
-      app(
-        Scaffold(
-          body: Center(
-            child: SizedBox(
-              height: 180,
-              child: TimeWheel(minutes: at, onChanged: (v) => at = v),
+    var at = 0;
+    Future<void> show(int minutes, String language) async {
+      at = minutes;
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(
+        app(
+          language: language,
+          Scaffold(
+            body: Center(
+              child: SizedBox(
+                height: 200,
+                child: TimeWheel(minutes: at, onChanged: (v) => at = v),
+              ),
             ),
           ),
         ),
-      ),
-    );
+      );
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+
+    Future<void> turn(String text, int rows) async {
+      await tester.drag(find.text(text).first, Offset(0, -42.0 * rows));
+      await tester.pumpAndSettle();
+    }
+
+    await show(17 * 60, 'am'); // 11 by day
     await shot(tester, 'wheel');
-    expect(find.text('ከሰዓት'), findsOneWidget);
-    await tester.drag(find.text('11').first, const Offset(0, -45));
+    await tester.tap(find.text('ማታ'));
     await tester.pumpAndSettle();
-    expect(at, 18 * 60);
-    expect(find.text('ማታ'), findsOneWidget);
+    expect(at, 5 * 60); // 11 by night
+    await turn('11', 1);
+    expect(at, 18 * 60); // 12: the night begins
+    await turn('12', 2);
+    expect(at, 20 * 60);
+    await turn('00', 6);
+    expect(at, 20 * 60 + 6); // any minute, not only every fifth
+    await tester.tap(find.text('ቀን'));
+    await tester.pumpAndSettle();
+    expect(at, 8 * 60 + 6);
+
+    await show(20 * 60, 'en');
+    await tester.tap(find.text('AM'));
+    await tester.pumpAndSettle();
+    expect(at, 8 * 60);
+    await turn('8', 4);
+    expect(at, 0); // 12 AM
   });
 }

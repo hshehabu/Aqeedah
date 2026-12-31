@@ -3,22 +3,21 @@ import 'dart:async';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 
-/// The reminder, made by the phone itself: no server and no internet.
-/// Tapping it opens the app at the lesson to study (see [taps] and [takeLaunch]).
+import '../domain/reminder.dart';
+
+/// The reminders, made by the phone itself: no server and no internet.
+/// Tapping one opens the app at its lesson (see [taps] and [takeLaunch]).
 class ReminderNotifications {
   ReminderNotifications([FlutterLocalNotificationsPlugin? plugin])
     : _plugin = plugin ?? FlutterLocalNotificationsPlugin();
 
   final FlutterLocalNotificationsPlugin _plugin;
-  final _taps = StreamController<void>.broadcast();
-  bool _launched = false;
-
-  /// One notification for each day of the week, with the day as its id.
-  static const _week = [1, 2, 3, 4, 5, 6, 7];
+  final _taps = StreamController<String>.broadcast();
+  String? _launched;
   int _turn = 0;
 
-  /// A tap on the reminder while the app is running.
-  Stream<void> get taps => _taps.stream;
+  /// A tap on a reminder while the app is running: the numbers of its kitabs, "6" or "6,11".
+  Stream<String> get taps => _taps.stream;
 
   /// Never stops the app from starting: without it there is only no reminder.
   Future<void> init() async {
@@ -36,15 +35,16 @@ class ReminderNotifications {
     tz.setLocalLocation(tz.Location(name, [tz.minTime], [0], [tz.TimeZone(offset, isDst: false, abbreviation: name)]));
     await _plugin.initialize(
       settings: const InitializationSettings(android: AndroidInitializationSettings('ic_notification')),
-      onDidReceiveNotificationResponse: (_) => _taps.add(null),
+      onDidReceiveNotificationResponse: (r) => _taps.add(r.payload ?? ''),
     );
-    _launched = (await _plugin.getNotificationAppLaunchDetails())?.didNotificationLaunchApp ?? false;
+    final launch = await _plugin.getNotificationAppLaunchDetails();
+    if (launch?.didNotificationLaunchApp ?? false) _launched = launch?.notificationResponse?.payload ?? '';
   }
 
-  /// Whether the app was opened by tapping the reminder; true only once.
-  bool takeLaunch() {
+  /// The reminder whose tap opened the app, as in [taps]; given only once.
+  String? takeLaunch() {
     final launched = _launched;
-    _launched = false;
+    _launched = null;
     return launched;
   }
 
@@ -60,30 +60,27 @@ class ReminderNotifications {
     }
   }
 
-  /// At [minutes] after midnight on these [days] (1 = Monday), replacing those before.
-  Future<void> weekly(
-    Set<int> days,
-    int minutes, {
-    required String title,
-    required String body,
-    required String channel,
-  }) async {
+  /// Every week from now on: these, and none of those before.
+  Future<void> schedule(List<ReminderNote> notes, {required String channel}) async {
     final turn = ++_turn;
-    final now = tz.TZDateTime.now(tz.local);
-    for (final day in _week) {
+    final wanted = {for (final n in notes) n.slot.id};
+    for (final old in await _plugin.pendingNotificationRequests()) {
       if (turn != _turn) return; // changed again meanwhile
-      if (!days.contains(day)) {
-        await _plugin.cancel(id: day);
-        continue;
-      }
+      if (!wanted.contains(old.id)) await _plugin.cancel(id: old.id);
+    }
+    final now = tz.TZDateTime.now(tz.local);
+    for (final note in notes) {
+      if (turn != _turn) return;
+      final ReminderSlot(:day, :minutes) = note.slot;
       tz.TZDateTime on(int ahead) =>
           tz.TZDateTime(tz.local, now.year, now.month, now.day + ahead, minutes ~/ 60, minutes % 60);
       final ahead = (day - now.weekday) % 7;
       await _plugin.zonedSchedule(
-        id: day,
+        id: note.slot.id,
         scheduledDate: on(ahead).isAfter(now) ? on(ahead) : on(ahead + 7),
-        title: title,
-        body: body,
+        title: note.title,
+        body: note.body,
+        payload: note.slot.kutub.join(','),
         notificationDetails: NotificationDetails(
           android: AndroidNotificationDetails(
             'reminder',
@@ -93,17 +90,18 @@ class ReminderNotifications {
             category: AndroidNotificationCategory.reminder,
           ),
         ),
-        // A few minutes late at most, and no special permission is needed.
+        // No special permission is needed. The phone may bring it later, an hour at most (seen: 15 minutes).
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
       );
     }
   }
+}
 
-  Future<void> off() async {
-    _turn++;
-    for (final day in _week) {
-      await _plugin.cancel(id: day);
-    }
-  }
+/// A slot of the week with its words.
+class ReminderNote {
+  const ReminderNote(this.slot, {required this.title, required this.body});
+
+  final ReminderSlot slot;
+  final String title, body;
 }

@@ -10,8 +10,12 @@ import 'package:aqeedah/features/lessons/domain/entities/lesson.dart';
 
 /// A download that stays stuck (no bytes, no error) until the test finishes it.
 class _StuckRepo implements DownloadsRepository {
+  Lesson? heard;
+  final fed = <int>[];
   @override
-  void playing(Lesson? lesson) {}
+  void playing(Lesson? lesson) => heard = lesson;
+  @override
+  void feed(Lesson lesson) => fed.add(lesson.id);
 
   final done = Completer<String>();
   void Function(double)? progress;
@@ -86,7 +90,7 @@ void main() {
     expect(repo.deleted, ['/lessons/007.mp4']);
   });
 
-  test('saving goes with the audio: on with play, off with pause, and pause on the button holds', () async {
+  test('as in Telegram: a download started by play goes on through pause; the cross stops it', () async {
     final repo = _StuckRepo();
     final c = ProviderContainer(overrides: [downloadsRepositoryProvider.overrideWithValue(repo)]);
     addTearDown(c.dispose);
@@ -98,21 +102,22 @@ void main() {
     expect(repo.started, 1);
     repo.progress!(0.3);
 
-    ctrl.stopSavingWhileListening(); // paused: what is here stays, and shows
+    ctrl.listeningPaused(); // paused: the download goes on
+    expect(repo.cancelled, isFalse);
+    expect(ctrl.statusOf(7), isA<Downloading>());
+
+    ctrl.stop(7); // the cross: it stops, and what is here stays
     expect(repo.cancelled, isTrue);
     expect((ctrl.statusOf(7) as NotDownloaded).partial, 0.3);
-
-    ctrl.saveWhileListening(lesson, started: true);
+    ctrl.saveWhileListening(lesson); // still playing: not again by itself
+    expect(repo.started, 1);
+    expect(repo.heard, isNull); // the player is not let loose on it
+    ctrl.saveWhileListening(lesson, started: true); // paused and played again: still stopped
+    expect(repo.started, 1);
+    expect(repo.heard, isNull);
+    unawaited(ctrl.download(lesson)); // only the arrow goes on
     expect(repo.started, 2);
-    ctrl.pause(7); // the button: not again by itself while it goes on playing
     ctrl.saveWhileListening(lesson);
-    expect(repo.started, 2);
-    ctrl.saveWhileListening(lesson, started: true); // play pressed again
-    expect(repo.started, 3);
-
-    unawaited(ctrl.download(lesson)); // asked for: goes on after a pause of the audio
-    repo.cancelled = false;
-    ctrl.stopSavingWhileListening();
-    expect(repo.cancelled, isFalse);
+    expect(repo.heard, lesson);
   });
 }

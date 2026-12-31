@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../core/config/app_config.dart';
 import '../../core/theme/app_palette.dart';
+import '../../core/widgets/page_slide.dart';
 import '../../features/settings/domain/entities/app_settings.dart';
 
-/// Light, dark and sepia themes in ink blue:
-/// flat surfaces, 1px borders instead of shadows, soft corners. Arabic in
-/// Tajawal, Latin letters and digits in the phone's own font, Amharic in Noto Sans Ethiopic.
+/// Light, dark and sepia themes in ink blue: calm cards without shadows, round corners, pill buttons.
+/// Arabic in Almarai, Latin letters and digits in the phone's own font, Amharic in Noto Sans Ethiopic.
 abstract final class AppTheme {
   /// [arabic]: the interface is in Arabic.
   static ThemeData light({bool arabic = false}) => build(AppPalette.light, arabic: arabic);
@@ -24,32 +24,29 @@ abstract final class AppTheme {
       brightness: p.brightness,
       primary: p.primary,
       onPrimary: p.onPrimary,
-      primaryContainer: p.secondaryNeutral,
-      onPrimaryContainer: p.primaryDark,
+      primaryContainer: p.tint,
+      onPrimaryContainer: p.primary,
       secondary: p.primary,
       onSecondary: p.onPrimary,
-      secondaryContainer: p.secondaryNeutral,
-      onSecondaryContainer: p.primaryDark,
+      secondaryContainer: p.tint,
+      onSecondaryContainer: p.primary,
       tertiary: p.primary,
       onTertiary: p.onPrimary,
       error: p.destructive,
       onError: p.onPrimary,
-      surface: p.canvas,
+      surface: p.card,
       onSurface: p.body,
       onSurfaceVariant: p.muted,
-      surfaceContainerLowest: p.canvas,
-      surfaceContainerLow: p.canvas,
-      surfaceContainer: p.controlSurface,
-      surfaceContainerHigh: p.controlSurface,
-      surfaceContainerHighest: p.secondaryNeutral,
-      outline: p.border,
-      outlineVariant: p.border,
+      surfaceContainerLowest: p.card,
+      surfaceContainerLow: p.card,
+      surfaceContainer: p.card,
+      surfaceContainerHigh: p.card,
+      surfaceContainerHighest: p.tint,
+      outline: p.off,
+      outlineVariant: p.track,
       inverseSurface: p.toast,
       onInverseSurface: p.onToast,
-      shadow: Colors.transparent,
     );
-    const radius = BorderRadius.all(Radius.circular(AppPalette.radius));
-    final border = BorderSide(color: p.border);
     final base = ThemeData(useMaterial3: true, colorScheme: colors, fontFamily: family, fontFamilyFallback: fallback);
     final text = base.textTheme.apply(
       bodyColor: p.body,
@@ -57,133 +54,92 @@ abstract final class AppTheme {
       fontFamily: family,
       fontFamilyFallback: fallback,
     );
+    const pill = StadiumBorder();
 
     return base.copyWith(
       extensions: [p],
       scaffoldBackgroundColor: p.canvas,
+      pageTransitionsTheme: const PageTransitionsTheme(builders: {TargetPlatform.android: PageSlide()}),
       textTheme: text.copyWith(
-        titleLarge: text.titleLarge?.copyWith(fontWeight: FontWeight.w700, color: p.title),
-        titleMedium: text.titleMedium?.copyWith(fontWeight: FontWeight.w500, color: p.title),
-        titleSmall: text.titleSmall?.copyWith(fontWeight: FontWeight.w500, color: p.muted),
-        labelLarge: text.labelLarge?.copyWith(fontWeight: FontWeight.w500),
+        titleLarge: text.titleLarge?.copyWith(fontWeight: FontWeight.w600, color: p.title),
+        titleMedium: text.titleMedium?.copyWith(fontWeight: FontWeight.w600, color: p.title),
+        titleSmall: text.titleSmall?.copyWith(fontWeight: FontWeight.w600, color: p.muted),
+        labelLarge: text.labelLarge?.copyWith(fontWeight: FontWeight.w600),
       ),
-      dividerTheme: DividerThemeData(color: p.secondaryNeutral, thickness: 1, space: 1),
-      appBarTheme: AppBarTheme(
-        backgroundColor: p.canvas,
-        foregroundColor: p.title,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        centerTitle: false,
-        shape: Border(bottom: BorderSide(color: p.secondaryNeutral)),
-        titleTextStyle: ui(size: 20, weight: FontWeight.w700, color: p.title),
-      ),
-      cardTheme: CardThemeData(
-        elevation: 0,
-        color: p.canvas,
-        margin: EdgeInsets.zero,
-        clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(borderRadius: radius, side: border),
-      ),
-      listTileTheme: ListTileThemeData(
-        iconColor: p.muted,
-        titleTextStyle: ui(size: 16, weight: FontWeight.w500, color: p.title),
-        subtitleTextStyle: ui(size: 13, color: p.muted),
-      ),
-      chipTheme: ChipThemeData(
-        backgroundColor: p.controlSurface,
-        selectedColor: p.secondaryNeutral,
-        side: border,
-        shape: const RoundedRectangleBorder(borderRadius: radius),
-        labelStyle: ui(size: 13, weight: FontWeight.w500, color: p.body),
-        secondaryLabelStyle: ui(size: 13, weight: FontWeight.w700, color: p.primary),
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-        showCheckmark: false,
-        elevation: 0,
-        pressElevation: 0,
-      ),
+      dividerTheme: DividerThemeData(color: p.tint, thickness: 1, space: 1),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: p.primary,
           foregroundColor: p.onPrimary,
-          shape: const RoundedRectangleBorder(borderRadius: radius),
-          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 20),
-        ),
-      ),
-      outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(
-          backgroundColor: p.controlSurface,
-          foregroundColor: p.muted,
-          side: BorderSide(color: p.secondaryBorder),
-          shape: const RoundedRectangleBorder(borderRadius: radius),
+          textStyle: ui(size: 16, weight: FontWeight.w600),
+          shape: pill,
+          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 24),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: p.primary,
-          shape: const RoundedRectangleBorder(borderRadius: radius),
+          textStyle: ui(size: 14, weight: FontWeight.w600),
+          shape: pill,
         ),
       ),
-      iconButtonTheme: IconButtonThemeData(
-        style: IconButton.styleFrom(shape: const RoundedRectangleBorder(borderRadius: radius)),
-      ),
-      segmentedButtonTheme: SegmentedButtonThemeData(
-        style: SegmentedButton.styleFrom(
-          backgroundColor: p.canvas,
-          foregroundColor: p.body,
-          selectedBackgroundColor: p.secondaryNeutral,
-          selectedForegroundColor: p.primaryDark,
-          side: border,
-          shape: const RoundedRectangleBorder(borderRadius: radius),
+      iconButtonTheme: IconButtonThemeData(style: IconButton.styleFrom(shape: const CircleBorder())),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStatePropertyAll(p.card),
+        thumbIcon: const WidgetStatePropertyAll(Icon(null)), // as large when it is off
+        trackColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected) ? p.primary : p.icon,
         ),
+        trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
       ),
       sliderTheme: SliderThemeData(
-        trackHeight: 3,
+        trackHeight: 5,
         activeTrackColor: p.primary,
-        inactiveTrackColor: p.secondaryNeutral,
+        inactiveTrackColor: p.track,
         thumbColor: p.primary,
+        thumbShape: RingThumb(p.card),
+        trackShape: const EvenTrack(),
         overlayColor: p.primary.withValues(alpha: 0.12),
       ),
       popupMenuTheme: PopupMenuThemeData(
-        color: p.canvas,
-        elevation: 0,
-        shape: RoundedRectangleBorder(borderRadius: radius, side: border),
-        textStyle: ui(size: 14, color: p.body),
+        color: p.card,
+        // A small menu lies over what it belongs to: beside a lifted kitab the only shadow there is.
+        elevation: 6,
+        shadowColor: const Color(0x4D141E30),
+        // The thin edge is for the dark pages, where no shadow is seen.
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: p.track),
+        ),
+        textStyle: ui(size: 15, color: p.title),
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: p.canvas,
+        backgroundColor: p.card,
         elevation: 0,
-        shape: RoundedRectangleBorder(borderRadius: radius, side: border),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppPalette.cardRadius)),
+        titleTextStyle: ui(size: 18, weight: FontWeight.w600, color: p.title),
+        contentTextStyle: ui(size: 15, color: p.body).copyWith(height: 1.5),
       ),
       bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: p.canvas,
-        modalBackgroundColor: p.canvas,
+        backgroundColor: p.card,
+        modalBackgroundColor: p.card,
+        modalBarrierColor: const Color(0x70141E32),
         elevation: 0,
         modalElevation: 0,
-        dragHandleColor: p.secondaryBorder,
-        shape: RoundedRectangleBorder(
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(AppPalette.sheetRadius)),
-          side: border,
+        dragHandleColor: p.off,
+        dragHandleSize: const Size(36, 5),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(AppPalette.sheetRadius)),
         ),
       ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: p.toast,
-        contentTextStyle: ui(color: p.onToast),
+        contentTextStyle: ui(size: 14, color: p.onToast),
         elevation: 0,
-        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(6))),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(18))),
       ),
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: p.controlSurface,
-        isDense: true,
-        border: OutlineInputBorder(borderRadius: radius, borderSide: border),
-        enabledBorder: OutlineInputBorder(borderRadius: radius, borderSide: border),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: radius,
-          borderSide: BorderSide(color: p.primary, width: 1.5),
-        ),
-      ),
-      progressIndicatorTheme: ProgressIndicatorThemeData(color: p.primary, linearTrackColor: p.secondaryNeutral),
+      progressIndicatorTheme: ProgressIndicatorThemeData(color: p.primary, linearTrackColor: p.track),
       iconTheme: IconThemeData(color: p.title),
     );
   }
@@ -196,4 +152,68 @@ abstract final class AppTheme {
         ThemePreference.dark => (light(arabic: arabic), dark(arabic: arabic), ThemeMode.dark),
         ThemePreference.sepia => (sepia(arabic: arabic), dark(arabic: arabic), ThemeMode.light),
       };
+}
+
+/// The part already heard is as thin as the rest of the line.
+class EvenTrack extends RoundedRectSliderTrackShape {
+  const EvenTrack();
+
+  @override
+  void paint(
+    PaintingContext context,
+    Offset offset, {
+    required RenderBox parentBox,
+    required SliderThemeData sliderTheme,
+    required Animation<double> enableAnimation,
+    required TextDirection textDirection,
+    required Offset thumbCenter,
+    Offset? secondaryOffset,
+    bool isDiscrete = false,
+    bool isEnabled = false,
+    double additionalActiveTrackHeight = 0,
+  }) => super.paint(
+    context,
+    offset,
+    parentBox: parentBox,
+    sliderTheme: sliderTheme,
+    enableAnimation: enableAnimation,
+    textDirection: textDirection,
+    thumbCenter: thumbCenter,
+    secondaryOffset: secondaryOffset,
+    isDiscrete: isDiscrete,
+    isEnabled: isEnabled,
+    additionalActiveTrackHeight: 0,
+  );
+}
+
+/// A dot in the app's colour with a ring of the card around it, which lifts it off the line.
+class RingThumb extends SliderComponentShape {
+  const RingThumb(this.ring);
+
+  final Color ring;
+
+  static const _radius = 13.0;
+
+  @override
+  Size getPreferredSize(bool isEnabled, bool isDiscrete) => const Size.fromRadius(_radius - 3);
+
+  @override
+  void paint(
+    PaintingContext context,
+    Offset center, {
+    required Animation<double> activationAnimation,
+    required Animation<double> enableAnimation,
+    required bool isDiscrete,
+    required TextPainter labelPainter,
+    required RenderBox parentBox,
+    required SliderThemeData sliderTheme,
+    required TextDirection textDirection,
+    required double value,
+    required double textScaleFactor,
+    required Size sizeWithOverflow,
+  }) {
+    final canvas = context.canvas;
+    canvas.drawCircle(center, _radius, Paint()..color = ring);
+    canvas.drawCircle(center, _radius - 3, Paint()..color = sliderTheme.thumbColor!);
+  }
 }

@@ -5,6 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../features/lessons/presentation/pages/home_page.dart';
+import '../features/lessons/presentation/pages/kitab_page.dart';
 import '../features/lessons/presentation/providers/lessons_providers.dart';
 import '../features/player/presentation/notification_sync.dart';
 import '../features/player/presentation/pages/lesson_page.dart';
@@ -23,15 +24,16 @@ class AqeedahApp extends ConsumerStatefulWidget {
 
 class _AqeedahAppState extends ConsumerState<AqeedahApp> {
   final _navigator = GlobalKey<NavigatorState>();
-  StreamSubscription<void>? _reminderTaps;
+  StreamSubscription<String>? _reminderTaps;
 
   @override
   void initState() {
     super.initState();
     final reminder = ref.read(reminderNotificationsProvider);
     if (reminder == null) return;
-    _reminderTaps = reminder.taps.listen((_) => _openNextLesson());
-    if (reminder.takeLaunch()) WidgetsBinding.instance.addPostFrameCallback((_) => _openNextLesson());
+    _reminderTaps = reminder.taps.listen(_openReminder);
+    final launch = reminder.takeLaunch();
+    if (launch != null) WidgetsBinding.instance.addPostFrameCallback((_) => _openReminder(launch));
   }
 
   @override
@@ -40,17 +42,25 @@ class _AqeedahAppState extends ConsumerState<AqeedahApp> {
     super.dispose();
   }
 
-  /// The reminder was tapped: straight to the lesson to study.
-  Future<void> _openNextLesson() async {
-    await ref.read(lessonsProvider.future);
-    final next = ref.read(nextLessonProvider);
+  /// A reminder was tapped: straight to the lesson to study in its kitab. One for several
+  /// kitabs opens the home page, to choose.
+  Future<void> _openReminder(String kutub) async {
+    await ref.read(kitabLessonsProvider.future);
     final context = _navigator.currentContext;
-    if (next != null && context != null && context.mounted) unawaited(LessonPage.open(context, next.id));
+    if (context == null || !context.mounted) return;
+    if (kutub.contains(',')) return Navigator.of(context).popUntil((page) => page.isFirst);
+    final kitab = int.tryParse(kutub);
+    final next = ref.read(kitab == null ? nextLessonProvider : nextInKitabProvider(kitab));
+    if (next != null) {
+      unawaited(LessonPage.open(context, next.id));
+    } else if (kitab != null) {
+      unawaited(KitabPage.open(context, kitab)); // finished: to hear any of it again
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    ref.watch(reminderSyncProvider); // keeps the daily reminder in step
+    ref.watch(reminderSyncProvider); // keeps the reminders in step
     ref.watch(notificationSyncProvider); // and the buttons of the playback notification
     // Only what the app shell needs: other settings must not rebuild every page.
     final theme = ref.watch(settingsProvider.select((s) => s.theme));

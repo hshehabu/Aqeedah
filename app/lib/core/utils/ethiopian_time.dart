@@ -3,6 +3,9 @@ abstract final class EthiopianTime {
   /// 1 to 12, for an hour of the day from 0 to 23.
   static int hour(int hour) => (hour + 5) % 12 + 1;
 
+  /// The two halves of that clock: from 6 in the morning, and from 6 in the evening.
+  static const day = 'ቀን', night = 'ማታ';
+
   static String period(int hour) => switch (hour) {
     < 6 => 'ሌሊት',
     < 12 => 'ጠዋት',

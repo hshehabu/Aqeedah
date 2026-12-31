@@ -23,12 +23,14 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String pageN(int page) {
-    return 'صفحة $page';
+  String lessonsFromTo(int from, int to) {
+    return 'الدروس $from–$to';
   }
 
   @override
-  String get continueListening => 'متابعة الاستماع';
+  String pageN(int page) {
+    return 'صفحة $page';
+  }
 
   @override
   String completedCount(int done, int total) {
@@ -113,7 +115,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get themeLight => 'فاتح';
 
   @override
-  String get themeSepia => 'ورقي';
+  String get themeSepia => 'كريمي';
 
   @override
   String get themeDark => 'داكن';
@@ -124,17 +126,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String storageUsed(String mb) {
-    return 'التحميلات: $mb م.ب';
-  }
-
-  @override
   String lessonsInKitab(int n) {
     return 'الدروس: $n';
   }
-
-  @override
-  String get nowPlaying => 'قيد الاستماع';
 
   @override
   String get paused => 'متوقف';
@@ -160,10 +154,49 @@ class AppLocalizationsAr extends AppLocalizations {
   String get lessonExplains => 'الدرس الذي يشرح هذه الصفحة';
 
   @override
+  String get notInAudio => 'هذه الصفحة لم تُقرأ في أي درس';
+
+  @override
   String get stepByStep => 'خطوة بخطوة';
 
   @override
   String get stepByStepHelp => 'تُفتح الدروس بالترتيب';
+
+  @override
+  String get keepAwake => 'إبقاء الشاشة مضاءة';
+
+  @override
+  String get keepAwakeHelp => 'أثناء الدرس';
+
+  @override
+  String get order => 'الترتيب';
+
+  @override
+  String get orderByLessons => 'حسب عدد الدروس';
+
+  @override
+  String get orderDefault => 'الافتراضي';
+
+  @override
+  String get orderByLevel => 'حسب المستوى (من المبتدئ إلى المتقدم)';
+
+  @override
+  String get orderOwn => 'ترتيبي';
+
+  @override
+  String get showAsList => 'عرض كقائمة';
+
+  @override
+  String get showCovers => 'عرض الأغلفة';
+
+  @override
+  String get moveHint => 'اضغط مطوّلًا على الكتاب لتغيير مكانه';
+
+  @override
+  String get bookmarksHelp => 'لحفظ موضعك، اضغط هذه العلامة داخل الدرس';
+
+  @override
+  String get madeBy => 'من إعداد';
 
   @override
   String get dailyReminder => 'التذكير';
@@ -173,15 +206,20 @@ class AppLocalizationsAr extends AppLocalizations {
       'الإشعارات متوقفة لهذا التطبيق. فعّلها من إعدادات الهاتف.';
 
   @override
+  String get reminderOff => 'إيقاف التذكير';
+
+  @override
+  String reminderTogether(String kitab) {
+    return 'في الوقت نفسه: $kitab. سيصلك إشعار واحد.';
+  }
+
+  @override
   String get reminderTitle => 'حان وقت درسك';
 
   @override
   String reminderNext(int n) {
     return 'الدرس $n في انتظارك';
   }
-
-  @override
-  String get upNext => 'الدرس التالي';
 
   @override
   String finishFirst(int n) {
@@ -204,4 +242,158 @@ class AppLocalizationsAr extends AppLocalizations {
   String freeSpace(String gb) {
     return '$gb غ.ب متاحة';
   }
+
+  @override
+  String get stopDownload => 'إيقاف التنزيل';
+
+  @override
+  String nextUp(int n) {
+    return 'التالي: الدرس $n';
+  }
+
+  @override
+  String get bookmarks => 'العلامات';
+
+  @override
+  String get addBookmark => 'ضع علامة';
+
+  @override
+  String get bookmarkSaved => 'حُفظت العلامة';
+
+  @override
+  String get noBookmarks => 'لا توجد علامات';
+
+  @override
+  String get deleteBookmark => 'احذف العلامة';
+
+  @override
+  String get bookmarkDeleted => 'حُذفت العلامة';
+
+  @override
+  String get note => 'ملاحظة';
+
+  @override
+  String get writeNote => 'اكتب ملاحظة';
+
+  @override
+  String get noteHint => 'اكتب ما استفدته من هذا الموضع';
+
+  @override
+  String get goToPage => 'انتقل إلى صفحة';
+
+  @override
+  String get go => 'انتقل';
+
+  @override
+  String get orderChanged => 'تغيّر الترتيب';
+
+  @override
+  String get undo => 'تراجع';
+
+  @override
+  String kitabDownloadNote(String mb) {
+    return 'يُحمَّل الكتاب مرة واحدة ($mb م.ب)، ثم يفتح دون إنترنت.';
+  }
+
+  @override
+  String get downloadKitab => 'تحميل الكتاب';
+
+  @override
+  String get kitabDone => 'الحمد لله، أتممتَ الكتاب';
+
+  @override
+  String get otherKitab => 'اختر كتابًا آخر';
+
+  @override
+  String get lastLessonReached => 'وصلتَ إلى آخر درس في الكتاب';
+
+  @override
+  String lessonsLeft(String list) {
+    return 'دروس لم تُكملها بعدُ: $list';
+  }
+
+  @override
+  String finishLesson(int n) {
+    return 'أكمل الدرس $n';
+  }
+
+  @override
+  String get listSep => '، ';
+
+  @override
+  String continueLesson(int n) {
+    return 'متابعة الدرس $n';
+  }
+
+  @override
+  String startLesson(int n) {
+    return 'ابدأ الدرس $n';
+  }
+
+  @override
+  String minutesLeft(int m) {
+    return 'بقي $m د';
+  }
+
+  @override
+  String get heard => 'تم الاستماع';
+
+  @override
+  String gigabytes(String gb) {
+    return '$gb غ.ب';
+  }
+
+  @override
+  String get repeat => 'تكرار';
+
+  @override
+  String get bookmark => 'علامة';
+
+  @override
+  String get stopTimer => 'مؤقت';
+
+  @override
+  String get stopTimerHelp => 'متى يتوقف الصوت تلقائيًا';
+
+  @override
+  String get stopNever => 'بدون مؤقت';
+
+  @override
+  String get stopWithLesson => 'عند انتهاء هذا الدرس';
+
+  @override
+  String get stopAtEnd => 'في النهاية';
+
+  @override
+  String get search => 'بحث';
+
+  @override
+  String get searchHint => 'موضوع أو درس أو صفحة';
+
+  @override
+  String get searchNumbers => 'درس أو صفحة';
+
+  @override
+  String get nothingFound => 'لا نتائج.';
+
+  @override
+  String get searchHelp => 'جرّب رقم الدرس أو رقم الصفحة أو اسم الموضوع.';
+
+  @override
+  String get continueLearning => 'متابعة التعلم';
+
+  @override
+  String get nowPlaying => 'يُشغَّل الآن';
+
+  @override
+  String get otherStarted => 'كتب أخرى بدأتها';
+
+  @override
+  String get allKutub => 'كل الكتب';
+
+  @override
+  String get welcome => 'مرحبًا بك';
+
+  @override
+  String get welcomeHint => 'اضغط على الكتاب الذي تريد الاستماع إليه.';
 }

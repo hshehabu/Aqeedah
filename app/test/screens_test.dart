@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:aqeedah/app/theme/app_theme.dart';
 import 'package:aqeedah/core/storage/preferences_provider.dart';
 import 'package:aqeedah/features/downloads/domain/entities/download_status.dart';
@@ -18,6 +16,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'app_fonts.dart';
 
 class _NoPreferences implements SharedPreferencesWithCache {
   @override
@@ -43,33 +43,10 @@ class _Progress extends ProgressController {
   );
 }
 
-Future<void> _loadFonts() async {
-  Future<ByteData> read(String f) async => ByteData.sublistView(await File(f).readAsBytes());
-  const dir = 'assets/fonts/ui';
-  for (final (family, files) in const [
-    ('Tajawal', ['Tajawal-Regular.ttf', 'Tajawal-Medium.ttf', 'Tajawal-Bold.ttf']),
-    ('Amiri', ['Amiri-Regular.ttf', 'Amiri-Bold.ttf']),
-    ('NotoSansEthiopic', ['NotoSansEthiopic-Regular.ttf', 'NotoSansEthiopic-Medium.ttf', 'NotoSansEthiopic-Bold.ttf']),
-  ]) {
-    final loader = FontLoader(family);
-    for (final f in files) {
-      loader.addFont(read('$dir/$f'));
-    }
-    await loader.load();
-  }
-  // The phone's own font, for Latin letters and digits.
-  final cache = '${File(Platform.resolvedExecutable).parent.parent.parent.path}/material_fonts';
-  final roboto = FontLoader('sans-serif');
-  for (final f in const ['Roboto-Regular.ttf', 'Roboto-Medium.ttf', 'Roboto-Bold.ttf']) {
-    roboto.addFont(File('$cache/$f').readAsBytes().then(ByteData.sublistView));
-  }
-  await roboto.load();
-}
-
 /// Every screen size, language and theme must lay out without overflow.
 /// With --update-goldens the pictures are written to test/shots/.
 void main() {
-  setUpAll(_loadFonts);
+  setUpAll(loadAppFonts);
 
   Widget app(Widget home, ThemeData theme, String language, {double text = 1}) => ProviderScope(
     overrides: [

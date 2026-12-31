@@ -31,6 +31,8 @@ Lesson _lesson(int n, {int size = 100}) => Lesson(
 class _ManualRepo implements DownloadsRepository {
   @override
   void playing(Lesson? lesson) {}
+  @override
+  void feed(Lesson lesson) {}
 
   final started = <int>[], kept = <int>[], discarded = <int>[];
   final _done = <int, Completer<String>>{};

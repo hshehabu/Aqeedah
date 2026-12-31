@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'app/app.dart';
 import 'core/config/audio_hosts.dart';
 import 'core/storage/preferences_provider.dart';
+import 'features/player/data/kitab_files.dart';
 import 'features/lessons/data/datasources/lessons_asset_data_source.dart';
 import 'features/lessons/data/repositories/lessons_repository_impl.dart';
 import 'features/lessons/presentation/providers/lessons_providers.dart';
@@ -24,11 +25,12 @@ Future<void> main() async {
   // progress), and the bundled lesson catalogue.
   final lessons = LessonsRepositoryImpl(const LessonsAssetDataSource());
   final reminder = ReminderNotifications();
-  final (notification, preferences, _, _) = await (
+  final (notification, preferences, _, _, _) = await (
     LessonNotification.start(),
     SharedPreferencesWithCache.create(cacheOptions: const SharedPreferencesWithCacheOptions()),
     lessons.all(), // so the first frame shows the list, not a spinner
     reminder.init(), // and whether a tap on the reminder opened the app
+    KitabFiles.init(), // where the downloaded kitabs are
   ).wait;
 
   final hosts = AudioHosts(preferences);
@@ -44,7 +46,7 @@ Future<void> main() async {
       child: const AqeedahApp(),
     ),
   );
-  unawaited(hosts.refresh()); // the remembered addresses are used meanwhile
+  unawaited(hosts.refreshAtStart()); // the remembered addresses are used meanwhile
 
   // The kitab last listened to, once the home page has settled, so continuing opens
   // straight on its page. (The others are opened when their list is shown.)

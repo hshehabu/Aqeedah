@@ -2,61 +2,46 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_palette.dart';
+import '../../../../core/widgets/labelled_action.dart';
+import '../../../../core/widgets/round_button.dart';
 import '../../../../core/utils/format.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../../lessons/domain/entities/lesson.dart';
 import '../../domain/entities/download_status.dart';
 import '../bulk_downloads_provider.dart';
 import '../downloads_providers.dart';
+import 'download_mark.dart';
 
-/// Always the same arrow in a circle, so it never needs explaining. The circle is empty
-/// before anything is here, shows how far it is while unfinished (in colour while bytes
-/// arrive, grey while it waits), and is filled when the lesson is on the phone.
-/// A tap starts, pauses or goes on; on a filled one it offers to delete.
+/// How a [DownloadButton] looks: round for the corner of a page, with its name for the row under the
+/// player, or the picture alone for the end of a lesson's row.
+enum DownloadLook { round, labelled, plain }
+
+/// Brings one lesson onto the phone (see [DownloadMark]). While bytes arrive a tap stops, and the
+/// next one goes on from there (nothing is fetched twice). Once it is here only light dots are left,
+/// which open a small menu to delete it; that is asked once more.
 class DownloadButton extends ConsumerWidget {
-  const DownloadButton({super.key, required this.lesson});
+  const DownloadButton({super.key, required this.lesson, this.look = DownloadLook.round});
 
   final Lesson lesson;
-
-  static const _size = 22.0;
+  final DownloadLook look;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = AppLocalizations.of(context);
-    final p = AppPalette.of(context);
     final status = ref.watch(downloadsProvider.select((s) => s.value?[lesson.id])) ?? const NotDownloaded();
     final ctrl = ref.read(downloadsProvider.notifier);
 
-    final (fraction, active) = switch (status) {
-      Downloading(:final progress) => (progress.clamp(0.03, 1.0).toDouble(), true), // a start to be seen
-      NotDownloaded(:final partial) => (partial > 0 ? partial.clamp(0.03, 1.0).toDouble() : 0.0, false),
-      Downloaded() => (1.0, false),
+    final quiet = look == DownloadLook.plain;
+    final icon = switch (status) {
+      // A start to be seen.
+      Downloading(:final progress) => DownloadMark(fraction: progress.clamp(.03, 1), active: true, quiet: quiet),
+      NotDownloaded(:final partial) => DownloadMark(fraction: partial > 0 ? partial.clamp(.03, 1) : 0, quiet: quiet),
+      Downloaded() when look == DownloadLook.labelled => const DownloadMark.done(),
+      Downloaded() => Icon(Icons.more_vert_rounded, size: 22, color: AppPalette.of(context).muted),
     };
-    final icon = status is Downloaded
-        ? Container(
-            width: _size - 2,
-            height: _size - 2,
-            decoration: BoxDecoration(color: p.primary, shape: BoxShape.circle),
-            child: Icon(Icons.arrow_downward_rounded, size: 13, color: p.onPrimary),
-          )
-        : Stack(
-            alignment: Alignment.center,
-            children: [
-              SizedBox.square(
-                dimension: _size - 2,
-                child: CircularProgressIndicator(
-                  value: fraction,
-                  strokeWidth: 1.8,
-                  color: active ? p.primary : p.muted,
-                  backgroundColor: fraction == 0 ? p.muted.withValues(alpha: 0.55) : p.border,
-                ),
-              ),
-              Icon(Icons.arrow_downward_rounded, size: 13, color: active ? p.primary : p.muted),
-            ],
-          );
     final size = t.megabytes(formatMegabytes(lesson.sizeBytes));
     final tooltip = switch (status) {
-      Downloading() => t.pauseDownload,
+      Downloading() => t.stopDownload,
       Downloaded() => t.downloaded,
       NotDownloaded(:final partial) => '${partial > 0 ? t.resumeDownload : t.download} · $size',
     };
@@ -65,9 +50,10 @@ class DownloadButton extends ConsumerWidget {
       switch (status) {
         case Downloading():
           ref.read(bulkDownloadsProvider.notifier).pause([lesson]); // when it is part of a whole book
-          ctrl.pause(lesson.id);
+          ctrl.stop(lesson.id);
         case Downloaded():
-          await _confirmDelete(context, t, () => ctrl.delete(lesson.id));
+          if (await _menu(context, t) != true || !context.mounted) return;
+          if (await _confirmed(context, t)) await ctrl.delete(lesson.id);
         case NotDownloaded():
           try {
             await ctrl.download(lesson);
@@ -79,17 +65,60 @@ class DownloadButton extends ConsumerWidget {
       }
     }
 
-    return Tooltip(
-      message: tooltip,
-      child: InkResponse(
-        onTap: onTap,
-        radius: 20,
-        child: SizedBox.square(dimension: 40, child: Center(child: icon)),
+    return switch (look) {
+      DownloadLook.round => RoundButton(label: tooltip, onTap: onTap, child: icon),
+      DownloadLook.labelled => Tooltip(
+        message: tooltip,
+        child: LabelledAction(icon: icon, label: status is Downloaded ? t.downloaded : t.download, onTap: onTap),
       ),
+      DownloadLook.plain => Tooltip(
+        message: tooltip,
+        child: InkResponse(
+          onTap: onTap,
+          radius: 22,
+          child: SizedBox(width: 44, height: 48, child: Center(child: icon)),
+        ),
+      ),
+    };
+  }
+
+  /// Under the button. Says first that the lesson is here and how big it is; true when "delete" is chosen.
+  Future<bool?> _menu(BuildContext context, AppLocalizations t) {
+    final p = AppPalette.of(context);
+    final button = context.findRenderObject()! as RenderBox;
+    final screen = Navigator.of(context).overlay!.context.findRenderObject()! as RenderBox;
+    return showMenu<bool>(
+      context: context,
+      position: RelativeRect.fromRect(
+        button.localToGlobal(Offset(0, button.size.height + 4), ancestor: screen) & button.size,
+        Offset.zero & screen.size,
+      ),
+      items: [
+        PopupMenuItem(
+          enabled: false,
+          height: 40,
+          child: Text(
+            '${t.downloaded} · ${t.megabytes(formatMegabytes(lesson.sizeBytes))}',
+            style: TextStyle(fontSize: 14, color: p.muted),
+          ),
+        ),
+        PopupMenuItem(
+          value: true,
+          child: Row(
+            spacing: 10,
+            children: [
+              Icon(Icons.delete_outline_rounded, size: 22, color: p.destructive),
+              Flexible(
+                child: Text(t.deleteDownload, style: TextStyle(fontSize: 15, color: p.destructive)),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 
-  Future<void> _confirmDelete(BuildContext context, AppLocalizations t, Future<void> Function() delete) async {
+  Future<bool> _confirmed(BuildContext context, AppLocalizations t) async {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
@@ -100,10 +129,15 @@ class DownloadButton extends ConsumerWidget {
             onPressed: () => Navigator.pop(c, false),
             child: Text(MaterialLocalizations.of(c).cancelButtonLabel),
           ),
-          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(t.deleteDownload)),
+          // Plain, in the warning colour: deleting is never the button that invites the tap.
+          TextButton(
+            onPressed: () => Navigator.pop(c, true),
+            style: TextButton.styleFrom(foregroundColor: AppPalette.of(c).destructive),
+            child: Text(t.deleteDownload),
+          ),
         ],
       ),
     );
-    if (ok == true) await delete();
+    return ok ?? false;
   }
 }

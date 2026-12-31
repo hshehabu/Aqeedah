@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:aqeedah/core/theme/app_icons.dart';
 import 'package:aqeedah/app/theme/app_theme.dart';
 import 'package:aqeedah/core/storage/preferences_provider.dart';
 import 'package:aqeedah/core/theme/app_palette.dart';
@@ -22,6 +23,9 @@ import 'package:aqeedah/features/player/presentation/widgets/scan_colors.dart';
 import 'package:aqeedah/l10n/gen/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'app_fonts.dart';
+import 'kitab_media.dart';
+
 class _NoPreferences implements SharedPreferencesWithCache {
   @override
   Object? noSuchMethod(Invocation invocation) => null;
@@ -32,7 +36,7 @@ class _NoDownloads extends DownloadsController {
   Future<Map<int, DownloadStatus>> build() async => {};
 }
 
-const _kitab = Kitab(number: 1, id: 'ubudiyyah', title: 'العبودية');
+const _kitab = Kitab(number: 1, id: 'ubudiyyah', title: 'العبودية', pdfBytes: 2435146);
 const _lesson = Lesson(
   kitab: _kitab,
   number: 104,
@@ -58,17 +62,8 @@ class _Player extends PlayerController {
 }
 
 void main() {
-  setUpAll(() async {
-    Future<ByteData> read(String f) async => ByteData.sublistView(await File('assets/fonts/ui/$f').readAsBytes());
-    await (FontLoader('Amiri')
-          ..addFont(read('Amiri-Regular.ttf'))
-          ..addFont(read('Amiri-Bold.ttf')))
-        .load();
-    await (FontLoader('Tajawal')
-          ..addFont(read('Tajawal-Regular.ttf'))
-          ..addFont(read('Tajawal-Medium.ttf')))
-        .load();
-  });
+  setUpAll(useKitabs);
+  setUpAll(loadAppFonts);
 
   Widget app(Widget home, ThemeData theme, String language, {double text = 1}) => ProviderScope(
     overrides: [
@@ -109,13 +104,15 @@ void main() {
       await tester.pump();
       expect(tester.takeException(), isNull, reason: '$width');
       _asked.clear();
-      await tester.tap(find.byIcon(Icons.skip_previous_rounded));
-      await tester.tap(find.byIcon(Icons.play_arrow_rounded));
-      await tester.tap(find.byIcon(Icons.skip_next_rounded));
-      await tester.tap(find.byIcon(Icons.close_rounded));
-      expect(_asked, ['skip -1', 'toggle', 'skip 1', 'close']);
+      final cross = tester.getCenter(find.byIcon(AppIcons.close));
+      expect((cross - tester.getCenter(find.byIcon(AppIcons.next))).distance, greaterThan(50)); // not hit by mistake
+      await tester.tap(find.byIcon(AppIcons.play));
+      await tester.tap(find.byIcon(AppIcons.next));
+      await tester.tap(find.byIcon(AppIcons.previous));
+      await tester.tap(find.byIcon(AppIcons.close));
+      expect(_asked, ['toggle', 'skip 1', 'skip -1', 'close']);
       await tester.pumpAndSettle();
-      expect(find.byIcon(Icons.play_arrow_rounded), findsNothing);
+      expect(find.byIcon(AppIcons.play), findsNothing);
     }
     await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(app(const Scaffold(bottomNavigationBar: MiniPlayer()), AppTheme.light(), 'en'));
@@ -124,6 +121,47 @@ void main() {
     await tester.fling(find.byType(MiniPlayer), const Offset(-300, 0), 1500);
     await tester.pumpAndSettle();
     expect(_asked, ['close']);
+  });
+
+  test('soft, but readable: nothing pure white or black, and letters stand out on every ground', () {
+    double contrast(Color a, Color b) {
+      final x = a.computeLuminance() + .05, y = b.computeLuminance() + .05;
+      return x > y ? x / y : y / x;
+    }
+
+    for (final p in [AppPalette.light, AppPalette.dark, AppPalette.sepia]) {
+      final grounds = [p.canvas, p.card, p.tonal, p.selected, p.tint];
+      for (final color in [...grounds, p.chosen, p.title, p.body, p.primary, p.onPrimary, p.toast, p.onToast]) {
+        expect(color, isNot(Colors.white));
+        expect(color, isNot(Colors.black));
+      }
+      for (final ground in grounds) {
+        for (final letters in [p.title, p.body, p.muted, p.primary]) {
+          expect(contrast(letters, ground), greaterThan(4.5));
+        }
+        expect(contrast(p.icon, ground), greaterThan(2.9));
+      }
+      for (final (letters, ground) in [
+        (p.onPrimary, p.primary),
+        (p.onHero, p.hero),
+        (p.onHeroMuted, p.hero),
+        (p.onHeroButton, p.heroButton),
+        (p.primary, p.chosen),
+        (p.primary, p.chosen),
+        (p.destructive, p.card),
+        (p.onToast, p.toast),
+      ]) {
+        expect(contrast(letters, ground), greaterThan(4.5));
+      }
+    }
+  });
+
+  test('the start screen of the phone has the ground of the app: nothing flashes', () {
+    for (final (folder, canvas) in [('values', AppPalette.light.canvas), ('values-night', AppPalette.dark.canvas)]) {
+      final colour = canvas.toARGB32().toRadixString(16).substring(2).toUpperCase();
+      final file = File('android/app/src/main/res/$folder/colors.xml');
+      expect(file.readAsStringSync(), contains('<color name="canvas">#$colour</color>'));
+    }
   });
 
   testWidgets('the page takes the colours of the theme', (tester) async {
@@ -157,9 +195,9 @@ void main() {
       }
     }
 
-    near(await shown(Colors.white, AppTheme.light()), Colors.white);
-    near(await shown(Colors.white, AppTheme.sepia()), AppPalette.sepia.canvas);
-    near(await shown(Colors.white, AppTheme.dark()), AppPalette.dark.canvas);
+    near(await shown(Colors.white, AppTheme.light()), const Color(0xFFFBFCFE)); // never bright
+    near(await shown(Colors.white, AppTheme.sepia()), AppPalette.sepia.card);
+    near(await shown(Colors.white, AppTheme.dark()), AppPalette.dark.card);
     near(await shown(Colors.black, AppTheme.dark()), AppPalette.dark.body);
     final red = await shown(const Color(0xFFFF0000), AppTheme.dark());
     expect(red.r, greaterThan(red.g + 0.2)); // a red heading is still red

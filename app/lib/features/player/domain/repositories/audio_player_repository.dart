@@ -11,6 +11,9 @@ abstract interface class AudioPlayerRepository {
   Stream<Duration> get cutOffStream;
 
   Duration get position;
+
+  /// The engine holds the sound up to this place, ready to be played.
+  Duration get buffered;
   Duration? get duration;
   bool get playing;
 
@@ -24,5 +27,8 @@ abstract interface class AudioPlayerRepository {
   Future<void> stop();
   Future<void> seek(Duration to);
   Future<void> setSpeed(double speed);
+
+  /// From 0 to 1, whatever the phone is set to.
+  Future<void> setVolume(double volume);
   Future<void> dispose();
 }

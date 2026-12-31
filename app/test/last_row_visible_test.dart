@@ -6,6 +6,7 @@ import 'package:aqeedah/features/lessons/presentation/pages/home_page.dart';
 import 'package:aqeedah/features/lessons/presentation/pages/kitab_page.dart';
 import 'package:aqeedah/features/lessons/presentation/providers/lessons_providers.dart';
 import 'package:aqeedah/features/lessons/presentation/widgets/kitab_card.dart';
+import 'package:aqeedah/features/lessons/presentation/widgets/kitab_row.dart';
 import 'package:aqeedah/features/lessons/presentation/widgets/lesson_tile.dart';
 import 'package:aqeedah/features/player/domain/entities/playback.dart';
 import 'package:aqeedah/features/player/presentation/player_providers.dart';
@@ -20,6 +21,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _NoPreferences implements SharedPreferencesWithCache {
+  _NoPreferences({this.list = false});
+
+  /// The kitabs of the home page in a list.
+  final bool list;
+
+  @override
+  bool? getBool(String key) => key == 'settings.kitabList.v1' ? list : null;
+
   @override
   Object? noSuchMethod(Invocation invocation) => null;
 }
@@ -54,16 +63,20 @@ void main() {
         tester.view.padding = tester.view.viewPadding = FakeViewPadding(top: 24, bottom: bar);
         addTearDown(tester.view.reset);
 
-        for (final (page, row) in [
-          (const HomePage(), find.byType(KitabCard)),
-          (const KitabPage(kitab: 1), find.byType(LessonTile)),
+        final hint = find.text(lookupAppLocalizations(const Locale('en')).moveHint);
+        for (final (page, row, list) in [
+          (const HomePage(), find.byType(KitabCard), false),
+          (const HomePage(), hint, false),
+          (const HomePage(), find.byType(KitabRow), true),
+          (const HomePage(), hint, true),
+          (const KitabPage(kitab: 1), find.byType(LessonTile), false),
         ]) {
           rootBundle.clear();
           await tester.pumpWidget(
             ProviderScope(
               key: UniqueKey(),
               overrides: [
-                preferencesProvider.overrideWithValue(_NoPreferences()),
+                preferencesProvider.overrideWithValue(_NoPreferences(list: list)),
                 playerProvider.overrideWith(() => _Player(playing)),
                 downloadsProvider.overrideWith(_NoDownloads.new),
                 progressProvider.overrideWith(_Progress.new),
@@ -82,11 +95,11 @@ void main() {
             await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 120)));
             await tester.pump(const Duration(milliseconds: 200));
           }
-          final list = tester.state<ScrollableState>(
+          final scroll = tester.state<ScrollableState>(
             find.descendant(of: find.byType(CustomScrollView), matching: find.byType(Scrollable)).first,
           );
           for (var i = 0; i < 8; i++) {
-            list.position.jumpTo(list.position.maxScrollExtent);
+            scroll.position.jumpTo(scroll.position.maxScrollExtent);
             await tester.pump();
           }
           final limit = playing ? tester.getTopLeft(find.byType(MiniPlayer)).dy : 780 - bar;

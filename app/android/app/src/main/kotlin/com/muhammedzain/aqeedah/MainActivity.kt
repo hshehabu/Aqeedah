@@ -1,6 +1,7 @@
 package com.muhammedzain.aqeedah
 
 import android.os.Environment
+import android.view.WindowManager
 import com.ryanheise.audioservice.AudioServiceActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -13,6 +14,12 @@ class MainActivity : AudioServiceActivity() {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "dars/storage").setMethodCallHandler { call, result ->
             if (call.method == "places") result.success(places()) else result.notImplemented()
+        }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "dars/screen").setMethodCallHandler { call, result ->
+            if (call.method != "keepOn") return@setMethodCallHandler result.notImplemented()
+            val flag = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+            if (call.arguments == true) window.addFlags(flag) else window.clearFlags(flag)
+            result.success(null)
         }
     }
 

@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:pdfrx/pdfrx.dart';
 
 import '../../../../core/theme/app_palette.dart';
-import '../../../../l10n/gen/app_localizations.dart';
 import '../../../lessons/domain/entities/kitab.dart';
+import '../../data/kitab_files.dart';
 import 'kitab_ref.dart';
 import 'scan_colors.dart';
 import 'scan_page.dart';
@@ -17,8 +17,9 @@ import 'scan_page.dart';
 /// later and clears pages it has already drawn, which shows as a white blink.
 final _refs = <String, PdfDocumentRef>{};
 
+/// A downloaded kitab ([Kitab.isRemote]) only once [KitabFiles.has] it: see [KitabGate].
 PdfDocumentRef kitabDocument(Kitab kitab) => _refs.putIfAbsent(kitab.asset, () {
-  final ref = KitabRef(kitab.asset);
+  final ref = KitabRef(kitab.asset, file: kitab.isRemote ? KitabFiles.pathOf(kitab) : null);
   // The permanent listener matters: pdfrx forgets the document when the last listener
   // leaves, even with autoDispose off.
   ref.resolveListenable()
@@ -28,7 +29,10 @@ PdfDocumentRef kitabDocument(Kitab kitab) => _refs.putIfAbsent(kitab.asset, () {
 });
 
 /// Opens a kitab ahead of its first lesson, so the page is there at once.
-void warmUpKitab(Kitab kitab) => kitabDocument(kitab);
+/// One still to be downloaded is left alone.
+void warmUpKitab(Kitab kitab) {
+  if (KitabFiles.has(kitab)) kitabDocument(kitab);
+}
 
 /// The scanned kitab as a right-to-left book: swipe right for the next page.
 /// Opens at [startPage] and shows only [firstPage]..[lastPage] (by default the whole kitab).
@@ -36,19 +40,21 @@ void warmUpKitab(Kitab kitab) => kitabDocument(kitab);
 ///
 /// - Zoom and move as in any PDF reader (see [ScanPage]).
 /// - Tap the page: [onTap] (the lesson page toggles focus mode).
-/// - [fitWidth] (landscape): the page fills the width and scrolls vertically.
-/// - [focus]: 0 → 1 as focus mode opens. At 1 only the page itself is left: no border,
-///   padding, desk colour or buttons.
+/// - [fitWidth] (landscape): the page fills the width and scrolls vertically; the first one opens
+///   at the line where the Sheikh begins.
+/// - [focus]: 0 → 1 as focus mode opens. At 1 only the page itself is left: no round
+///   corners, padding or colour around it.
 class KitabView extends StatefulWidget {
   const KitabView({
     super.key,
     required this.kitab,
     required this.startPage,
+    this.openAt,
     required this.focus,
     this.firstPage = 1,
     this.lastPage,
     this.startLine,
-    this.showPageLabel = true,
+    this.nextStart,
     this.onPageChanged,
     this.onTap,
     this.fitWidth = false,
@@ -58,13 +64,19 @@ class KitabView extends StatefulWidget {
 
   // Pages are 1-based PDF pages.
   final int startPage, firstPage;
+
+  /// The page it opens at, when not [startPage] (a bookmark, or where the reader left off).
+  final int? openAt;
   final int? lastPage;
 
   /// Where on [startPage] the Sheikh begins: marked beside the line.
   final ({double top, double bottom})? startLine;
 
-  /// The page number in the corner.
-  final bool showPageLabel;
+  /// The next lesson begins on this lesson's last page: from its line ([top]) on the page is
+  /// softened under a thin line, so the page that is shown twice is understood; down to [bottom]
+  /// (the footnotes' rule) when given, else to the foot of the page.
+  final ({int page, double top, double? bottom})? nextStart;
+
   final ValueChanged<int>? onPageChanged;
   final VoidCallback? onTap;
   final bool fitWidth;
@@ -75,8 +87,12 @@ class KitabView extends StatefulWidget {
 }
 
 class KitabViewState extends State<KitabView> {
-  late final PageController _pages = PageController(initialPage: widget.startPage - widget.firstPage);
-  late int _current = widget.startPage;
+  late final PageController _pages = PageController(initialPage: _current - widget.firstPage);
+  late int _current = widget.openAt ?? widget.startPage;
+
+  /// Where the finger took hold of the book, as an index.
+  int _from = 0;
+  late final _turning = _TurnPhysics(() => _from);
 
   @override
   void initState() {
@@ -100,60 +116,66 @@ class KitabViewState extends State<KitabView> {
     super.dispose();
   }
 
+  /// The marks were measured on the whole scan; they are drawn on the part of it that is shown.
+  Widget _page(BuildContext context, PdfDocument document, int number) {
+    final p = AppPalette.of(context);
+    final part = shownPart(document, number);
+    double at(double y) => (y - part.top) / part.height;
+    final start = switch (widget.startLine) {
+      final line? when number == widget.startPage => (top: at(line.top), bottom: at(line.bottom)),
+      _ => null,
+    };
+    final next = switch (widget.nextStart) {
+      final next? when number == next.page => (
+        page: number,
+        top: at(next.top),
+        bottom: next.bottom == null ? null : at(next.bottom!),
+      ),
+      _ => null,
+    };
+    return ScanPage(
+      document: document,
+      number: number,
+      focus: widget.focus,
+      fitWidth: widget.fitWidth,
+      line: start?.top,
+      onTap: widget.onTap,
+      marks: _Marks.of(start: start, next: next, paper: ScanColors.paper(p)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
     final p = AppPalette.of(context);
     return AnimatedBuilder(
       animation: widget.focus,
       builder: (context, child) =>
-          ColoredBox(color: Color.lerp(p.kitabDesk, ScanColors.paper(p), widget.focus.value)!, child: child),
+          ColoredBox(color: Color.lerp(p.canvas, ScanColors.paper(p), widget.focus.value)!, child: child),
       child: PdfDocumentViewBuilder(
         documentRef: kitabDocument(widget.kitab),
         builder: (context, document) {
           if (document == null) return const _LateSpinner();
-          return Stack(
-            children: [
-              // Right-to-left like the printed book, whatever the interface language.
-              Directionality(
-                textDirection: TextDirection.rtl,
-                child: PageView.builder(
-                  controller: _pages,
-                  physics: const PageScrollPhysics(),
-                  itemCount:
-                      math.min(widget.lastPage ?? document.pages.length, document.pages.length) - widget.firstPage + 1,
-                  onPageChanged: (i) {
-                    setState(() => _current = widget.firstPage + i);
-                    widget.onPageChanged?.call(_current);
-                  },
-                  itemBuilder: (context, i) => ScanPage(
-                    document: document,
-                    number: widget.firstPage + i,
-                    focus: widget.focus,
-                    border: p.border,
-                    fitWidth: widget.fitWidth,
-                    onTap: widget.onTap,
-                    marks: switch (widget.startLine) {
-                      final line? when widget.firstPage + i == widget.startPage => _StartMark(line.top, line.bottom),
-                      _ => null,
-                    },
-                  ),
-                ),
+          // Right-to-left like the printed book, whatever the interface language.
+          return Directionality(
+            textDirection: TextDirection.rtl,
+            child: NotificationListener<ScrollStartNotification>(
+              onNotification: (start) {
+                if (start.dragDetails != null) _from = _pages.page!.round();
+                return false;
+              },
+              child: PageView.builder(
+                controller: _pages,
+                physics: _turning,
+                pageSnapping: false, // [_TurnPhysics] does it
+                itemCount:
+                    math.min(widget.lastPage ?? document.pages.length, document.pages.length) - widget.firstPage + 1,
+                onPageChanged: (i) {
+                  setState(() => _current = widget.firstPage + i);
+                  widget.onPageChanged?.call(_current);
+                },
+                itemBuilder: (context, i) => _page(context, document, widget.firstPage + i),
               ),
-              if (widget.showPageLabel)
-                PositionedDirectional(
-                  start: 12,
-                  bottom: 12,
-                  child: AnimatedBuilder(
-                    animation: widget.focus,
-                    builder: (context, child) => IgnorePointer(
-                      ignoring: widget.focus.value > 0,
-                      child: Opacity(opacity: 1 - widget.focus.value, child: child),
-                    ),
-                    child: _PageLabel(t.pageN(widget.kitab.printedPage(_current))),
-                  ),
-                ),
-            ],
+            ),
           );
         },
       ),
@@ -161,20 +183,87 @@ class KitabViewState extends State<KitabView> {
   }
 }
 
-/// The Sheikh begins on this line: it is softly tinted, as with a highlighter, and an arrow
-/// stands in the margin. Always on the right, where an Arabic line starts.
-class _StartMark extends CustomPainter {
-  const _StartMark(this.top, this.bottom);
+/// Turns the page easily: a flick, or a slow drag over [_enough] of the page (Flutter's own wants
+/// half of it), and it comes to rest sooner. Flicks right after each other each turn one.
+class _TurnPhysics extends PageScrollPhysics {
+  const _TurnPhysics(this.from, {super.parent});
 
-  final double top, bottom;
+  /// The page (an index) the finger took hold of.
+  final int Function() from;
+
+  static const _enough = .2;
+
+  @override
+  _TurnPhysics applyTo(ScrollPhysics? ancestor) => _TurnPhysics(from, parent: buildParent(ancestor));
+
+  @override
+  SpringDescription get spring => SpringDescription.withDampingRatio(mass: .5, stiffness: 180, ratio: 1.1);
+
+  @override
+  Simulation? createBallisticSimulation(ScrollMetrics position, double velocity) {
+    final width = position.viewportDimension, page = position.pixels / width, moved = page - from();
+    final atRest = velocity == 0 && (page - page.round()).abs() < .001;
+    if (position.outOfRange || atRest || moved.abs() > 1) return super.createBallisticSimulation(position, velocity);
+    final on = switch (velocity) {
+      > 0 => moved >= 0 ? 1 : 0,
+      < 0 => moved <= 0 ? -1 : 0,
+      _ => moved.abs() < _enough ? 0 : moved.sign.toInt(),
+    };
+    final to = ((from() + on) * width).clamp(position.minScrollExtent, position.maxScrollExtent);
+    if (to == position.pixels) return null;
+    return ScrollSpringSimulation(spring, position.pixels, to, velocity, tolerance: toleranceFor(position));
+  }
+}
+
+/// The Sheikh begins on this line: it is softly tinted, as with a highlighter, and an arrow
+/// stands in the margin. Always on the right, where an Arabic line starts. Where the next
+/// lesson begins, the rest of the page is softened under a thin line.
+class _Marks extends CustomPainter {
+  const _Marks(this.start, this.next, this.paper);
+
+  static _Marks? of({
+    ({double top, double bottom})? start,
+    ({int page, double top, double? bottom})? next,
+    required Color paper,
+  }) => start == null && next == null ? null : _Marks(start, next, paper);
+
+  final ({double top, double bottom})? start;
+  final ({int page, double top, double? bottom})? next;
+  final Color paper;
+
+  static const ink = Color(0xFF2F4E7A);
 
   @override
   void paint(Canvas canvas, Size size) {
-    const ink = Color(0xFF2F4E78);
+    if (start case final line?) _start(canvas, size, line.top, line.bottom);
+    if (next case final next?) _next(canvas, size, next.top, next.bottom);
+  }
+
+  /// A thin line with a dot in the margin; below it the page is a little softer, down to the
+  /// footnotes' rule when there is one ([bottom]): those notes belong to this lesson and stay clear.
+  /// No text: it would cover the words.
+  void _next(Canvas canvas, Size size, double top, double? bottom) {
+    final y = size.height * top - size.height * .006;
+    final end = bottom == null ? size.height : size.height * bottom - size.height * .004;
+    if (end > y) {
+      canvas.drawRect(Rect.fromLTRB(0, y, size.width, end), Paint()..color = paper.withValues(alpha: .3));
+    }
+    final stroke = math.max(1.5, size.width * .004);
+    canvas.drawLine(
+      Offset(size.width * .015, y),
+      Offset(size.width * .96, y),
+      Paint()
+        ..color = ink.withValues(alpha: .8)
+        ..strokeWidth = stroke,
+    );
+    canvas.drawCircle(Offset(size.width * .98, y), stroke * 2.6, Paint()..color = ink);
+  }
+
+  void _start(Canvas canvas, Size size, double top, double bottom) {
     final y = size.height * (top + bottom) / 2, w = size.width * .02, x = size.width * .996;
     canvas.drawRRect(
       RRect.fromLTRBR(
-        size.width * .03,
+        size.width * .015,
         size.height * top,
         size.width * .972,
         size.height * bottom,
@@ -193,7 +282,7 @@ class _StartMark extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_StartMark old) => old.top != top || old.bottom != bottom;
+  bool shouldRepaint(_Marks old) => old.start != start || old.next != next || old.paper != paper;
 }
 
 /// Only appears when the kitab is slow to open, so a quick opening never flashes it.
@@ -210,29 +299,4 @@ class _LateSpinner extends StatelessWidget {
       child: const CircularProgressIndicator(),
     ),
   );
-}
-
-class _PageLabel extends StatelessWidget {
-  const _PageLabel(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = AppPalette.of(context);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: p.canvas,
-        borderRadius: BorderRadius.circular(AppPalette.radius),
-        border: Border.all(color: p.border),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        child: Text(
-          text,
-          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: p.body),
-        ),
-      ),
-    );
-  }
 }

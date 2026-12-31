@@ -23,12 +23,14 @@ class AppLocalizationsAm extends AppLocalizations {
   }
 
   @override
-  String pageN(int page) {
-    return 'ገጽ $page';
+  String lessonsFromTo(int from, int to) {
+    return 'ክፍል $from–$to';
   }
 
   @override
-  String get continueListening => 'ማዳመጥ ይቀጥሉ';
+  String pageN(int page) {
+    return 'ገጽ $page';
+  }
 
   @override
   String completedCount(int done, int total) {
@@ -109,13 +111,13 @@ class AppLocalizationsAm extends AppLocalizations {
   String get themeSystem => 'ራስ-ሰር';
 
   @override
-  String get themeLight => 'ብሩህ';
+  String get themeLight => 'ነጭ';
 
   @override
-  String get themeSepia => 'ወረቀት';
+  String get themeSepia => 'ክሬም';
 
   @override
-  String get themeDark => 'ጨለማ';
+  String get themeDark => 'ጥቁር';
 
   @override
   String megabytes(String mb) {
@@ -123,17 +125,9 @@ class AppLocalizationsAm extends AppLocalizations {
   }
 
   @override
-  String storageUsed(String mb) {
-    return 'የወረዱ፦ $mb ሜ.ባ';
-  }
-
-  @override
   String lessonsInKitab(int n) {
     return '$n ክፍሎች';
   }
-
-  @override
-  String get nowPlaying => 'እየተደመጠ ነው';
 
   @override
   String get paused => 'ቆሟል';
@@ -159,10 +153,49 @@ class AppLocalizationsAm extends AppLocalizations {
   String get lessonExplains => 'ይህን ገጽ የሚያብራራው ክፍል';
 
   @override
+  String get notInAudio => 'ይህ ገጽ በየትኛውም ክፍል ውስጥ አልተቀራም';
+
+  @override
   String get stepByStep => 'ደረጃ በደረጃ';
 
   @override
   String get stepByStepHelp => 'ክፍሎች በቅደም ተከተል ይከፈታሉ';
+
+  @override
+  String get keepAwake => 'ስክሪኑ እንዳይጠፋ';
+
+  @override
+  String get keepAwakeHelp => 'ደርስ ላይ እያሉ';
+
+  @override
+  String get order => 'ቅደም ተከተል';
+
+  @override
+  String get orderByLessons => 'በክፍሎች ብዛት';
+
+  @override
+  String get orderDefault => 'መደበኛ';
+
+  @override
+  String get orderByLevel => 'በደረጃ (ከጀማሪ እስከ ከፍተኛ)';
+
+  @override
+  String get orderOwn => 'የራሴ';
+
+  @override
+  String get showAsList => 'በዝርዝር አሳይ';
+
+  @override
+  String get showCovers => 'በሽፋን አሳይ';
+
+  @override
+  String get moveHint => 'ቦታ ለመቀየር ኪታቡን ተጭነው ይያዙ';
+
+  @override
+  String get bookmarksHelp => 'ያሉበትን ቦታ ለማስቀመጥ ክፍሉ ውስጥ ይህን ምልክት ይንኩ';
+
+  @override
+  String get madeBy => 'የተዘጋጀው በ';
 
   @override
   String get dailyReminder => 'ማስታወሻ';
@@ -172,15 +205,20 @@ class AppLocalizationsAm extends AppLocalizations {
       'ለዚህ መተግበሪያ ማሳወቂያ ተዘግቷል። በስልኩ ቅንብሮች ውስጥ ይክፈቱት።';
 
   @override
+  String get reminderOff => 'ማስታወሻውን አጥፋ';
+
+  @override
+  String reminderTogether(String kitab) {
+    return 'በዚሁ ሰዓት፦ $kitab። አንድ ማሳወቂያ ብቻ ይደርስዎታል።';
+  }
+
+  @override
   String get reminderTitle => 'የትምህርት ሰዓት ደርሷል';
 
   @override
   String reminderNext(int n) {
     return 'ክፍል $n ይጠብቅዎታል';
   }
-
-  @override
-  String get upNext => 'ቀጣዩ ክፍል';
 
   @override
   String finishFirst(int n) {
@@ -203,4 +241,158 @@ class AppLocalizationsAm extends AppLocalizations {
   String freeSpace(String gb) {
     return '$gb ጊባ ነጻ';
   }
+
+  @override
+  String get stopDownload => 'ማውረዱን አቁም';
+
+  @override
+  String nextUp(int n) {
+    return 'ቀጣይ፦ ክፍል $n';
+  }
+
+  @override
+  String get bookmarks => 'ዕልባቶች';
+
+  @override
+  String get addBookmark => 'ዕልባት አድርግ';
+
+  @override
+  String get bookmarkSaved => 'ዕልባት ተቀምጧል';
+
+  @override
+  String get noBookmarks => 'ዕልባት የለም';
+
+  @override
+  String get deleteBookmark => 'ዕልባቱን ሰርዝ';
+
+  @override
+  String get bookmarkDeleted => 'ዕልባቱ ተሰርዟል';
+
+  @override
+  String get note => 'ማስታወሻ';
+
+  @override
+  String get writeNote => 'ማስታወሻ ጻፍ';
+
+  @override
+  String get noteHint => 'ከዚህ ቦታ የተማሩትን እዚህ ይጻፉ';
+
+  @override
+  String get goToPage => 'ወደ ገጽ ሂድ';
+
+  @override
+  String get go => 'ሂድ';
+
+  @override
+  String get orderChanged => 'ቅደም ተከተሉ ተቀይሯል';
+
+  @override
+  String get undo => 'መልስ';
+
+  @override
+  String kitabDownloadNote(String mb) {
+    return 'ኪታቡ አንድ ጊዜ ይወርዳል ($mb ሜ.ባ)፤ ከዚያ ያለ ኢንተርኔት ይከፈታል።';
+  }
+
+  @override
+  String get downloadKitab => 'ኪታቡን አውርድ';
+
+  @override
+  String get kitabDone => 'አልሐምዱ ሊላህ፣ ኪታቡን አጠናቀዋል';
+
+  @override
+  String get otherKitab => 'ሌላ ኪታብ ይምረጡ';
+
+  @override
+  String get lastLessonReached => 'የኪታቡ የመጨረሻ ክፍል ላይ ደርሰዋል';
+
+  @override
+  String lessonsLeft(String list) {
+    return 'ገና ያልጨረሷቸው ክፍሎች፦ $list';
+  }
+
+  @override
+  String finishLesson(int n) {
+    return 'ክፍል $nን ይጨርሱ';
+  }
+
+  @override
+  String get listSep => '፣ ';
+
+  @override
+  String continueLesson(int n) {
+    return 'ከክፍል $n ይቀጥሉ';
+  }
+
+  @override
+  String startLesson(int n) {
+    return 'ከክፍል $n ይጀምሩ';
+  }
+
+  @override
+  String minutesLeft(int m) {
+    return '$m ደቂቃ ይቀራል';
+  }
+
+  @override
+  String get heard => 'ተደምጧል';
+
+  @override
+  String gigabytes(String gb) {
+    return '$gb ጊ.ባ';
+  }
+
+  @override
+  String get repeat => 'ድገም';
+
+  @override
+  String get bookmark => 'ምልክት';
+
+  @override
+  String get stopTimer => 'ማቆሚያ';
+
+  @override
+  String get stopTimerHelp => 'ድምፁ በራሱ የሚቆምበት ጊዜ';
+
+  @override
+  String get stopNever => 'ጠፍቷል';
+
+  @override
+  String get stopWithLesson => 'ይህ ክፍል ሲያልቅ';
+
+  @override
+  String get stopAtEnd => 'ሲያልቅ';
+
+  @override
+  String get search => 'ፈልግ';
+
+  @override
+  String get searchHint => 'ርዕስ፣ ክፍል ወይም ገጽ ይፈልጉ';
+
+  @override
+  String get searchNumbers => 'ክፍል ወይም ገጽ ይፈልጉ';
+
+  @override
+  String get nothingFound => 'ምንም አልተገኘም።';
+
+  @override
+  String get searchHelp => 'የክፍል ቁጥር፣ የገጽ ቁጥር ወይም የርዕሱን ስም በዐረብኛ ይሞክሩ።';
+
+  @override
+  String get continueLearning => 'ትምህርትዎን ይቀጥሉ';
+
+  @override
+  String get nowPlaying => 'አሁን እየተጫወተ ነው';
+
+  @override
+  String get otherStarted => 'ሌሎች የጀመሯቸው';
+
+  @override
+  String get allKutub => 'ሁሉም ኪታቦች';
+
+  @override
+  String get welcome => 'እንኳን ደህና መጡ';
+
+  @override
+  String get welcomeHint => 'ማዳመጥ የሚፈልጉትን ኪታብ ይንኩ።';
 }

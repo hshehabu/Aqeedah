@@ -1,4 +1,4 @@
-# Covers for the home cards: app/assets/covers/<id>.webp.   py tools/make-covers.py
+# Covers for the home cards: app/assets/covers/<id>.webp.   py tools/make-covers.py [id ...]
 # Some kitabs have a real coloured cover. The others start with a black-on-white title page:
 # its own lettering is printed in cream on a cloth colour.
 import os, sys
@@ -18,9 +18,13 @@ COVERS = {
     'ubudiyyah': (1, (34, 56, 94), (.14, .06, .86, .96)),
     'ahbash': (2, (92, 66, 40), (.08, .07, .92, .95)),
     'barbahari': (1, None, (.005, .005, .985, .985)),
+    'jahiliya': (1, None, (.01, .005, .99, .995)),
+    'tahawiya': (1, (44, 70, 50), (.06, .16, .94, .70)),
+    'fath-majeed': (1, (84, 46, 70), (.30, .10, .70, .27)),
 }
 os.makedirs(ROOT + '/app/assets/covers', exist_ok=True)
 for name, (page, cloth, box) in COVERS.items():
+    if sys.argv[1:] and name not in sys.argv[1:]: continue
     p = P.PdfDocument(PDF + name + '.pdf')[page - 1]
     im = p.render(scale=1400 / p.get_width()).to_pil().convert('RGB')
     im = im.crop((int(box[0] * im.width), int(box[1] * im.height), int(box[2] * im.width), int(box[3] * im.height)))

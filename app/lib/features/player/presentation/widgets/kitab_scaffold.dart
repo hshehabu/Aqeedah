@@ -7,13 +7,18 @@ import '../../../../core/theme/app_palette.dart';
 import 'scan_colors.dart';
 
 /// A kitab between a top bar and controls at the bottom. Tapping the kitab toggles focus
-/// mode (no bars, controls or system bars); in landscape the bars are lower.
+/// mode (no bars, controls or system bars). On its side, and on a phone so short that the page would
+/// get smaller, the bar is thin.
 class KitabScaffold extends StatefulWidget {
-  const KitabScaffold({super.key, required this.appBar, required this.kitab, required this.controls});
+  const KitabScaffold({super.key, required this.bar, required this.kitab, required this.controls});
 
-  final Widget Function(bool landscape, double toolbarHeight) appBar;
+  final Widget Function(bool landscape, bool thin) bar;
   final Widget Function(bool landscape, Animation<double> focus, VoidCallback toggleFocus) kitab;
   final Widget Function(bool landscape) controls;
+
+  /// Whether a page of the usual shape would no longer fill the width under an airy bar: that one
+  /// and the controls take 221 of the height.
+  static bool _isShort(Size size, EdgeInsets bars) => size.height - bars.vertical - 221 < (size.width - 8) / .66;
 
   @override
   State<KitabScaffold> createState() => _KitabScaffoldState();
@@ -63,8 +68,9 @@ class _KitabScaffoldState extends State<KitabScaffold> with SingleTickerProvider
         math.max(kept.bottom, now.bottom),
       );
     }
-    final bars = _systemBars;
-    final toolbarHeight = landscape ? 44.0 : kToolbarHeight;
+    // The same on both sides, whichever has the camera.
+    final side = math.max(_systemBars.left, _systemBars.right);
+    final bars = _systemBars.copyWith(left: side, right: side);
 
     return PopScope(
       // Back leaves focus mode first.
@@ -75,19 +81,23 @@ class _KitabScaffoldState extends State<KitabScaffold> with SingleTickerProvider
       child: MediaQuery(
         data: media.copyWith(padding: bars, viewPadding: bars),
         child: Scaffold(
+          resizeToAvoidBottomInset: false, // the keyboard belongs to a sheet above it
           body: Column(
             children: [
               _Folding(
                 focus: _focusAmount,
                 edge: Alignment.bottomCenter,
-                child: SizedBox(height: toolbarHeight + bars.top, child: widget.appBar(landscape, toolbarHeight)),
+                child: SafeArea(
+                  bottom: false,
+                  child: widget.bar(landscape, landscape || KitabScaffold._isShort(media.size, bars)),
+                ),
               ),
               Expanded(
                 child: AnimatedBuilder(
                   animation: _focusAmount,
                   // In focus mode the page stays clear of the camera cut-out.
                   builder: (context, child) => ColoredBox(
-                    color: Color.lerp(p.kitabDesk, ScanColors.paper(p), _focusAmount.value)!,
+                    color: Color.lerp(p.canvas, ScanColors.paper(p), _focusAmount.value)!,
                     child: Padding(
                       padding: EdgeInsets.fromLTRB(bars.left, bars.top * _focusAmount.value, bars.right, 0),
                       child: child,

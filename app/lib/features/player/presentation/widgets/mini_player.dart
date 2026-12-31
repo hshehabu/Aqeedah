@@ -1,139 +1,160 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/config/app_config.dart';
+import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_palette.dart';
 import '../../../../core/utils/format.dart';
+import '../../../../core/widgets/edge_progress.dart';
+import '../../../../core/widgets/page_edges.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../../lessons/presentation/widgets/kitab_cover.dart';
+import '../../../study/presentation/study_providers.dart';
 import '../pages/lesson_page.dart';
 import '../player_providers.dart';
 import 'player_panel.dart';
+import '../../../lessons/presentation/widgets/kitab_name.dart';
 
-/// The familiar "now playing" bar under the lists while a lesson is loaded: progress line
-/// on top, what is playing, previous, play and next, and a cross that stops it and puts
-/// the bar away (a swipe to the side does too). Tap anywhere else to go back to the
-/// lesson. Landscape keeps the same layout, just shorter.
+/// The familiar "now playing" bar under the lists while a lesson is loaded: the kitab with the number of
+/// the lesson, the time under it and as a line along the upper edge, previous, play and next, and well apart
+/// from them a cross that stops it and puts the bar away (a swipe to the side does too). Tap anywhere else to
+/// go back to the lesson.
 class MiniPlayer extends ConsumerWidget {
-  const MiniPlayer({super.key});
+  const MiniPlayer({super.key, this.rises = false});
+
+  /// It comes up from below when it is first shown.
+  final bool rises;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final lesson = ref.watch(playerProvider.select((s) => s.lesson));
-    if (lesson == null) return const SizedBox.shrink();
+    final current = ref.watch(playerProvider.select((s) => s.lesson));
+    if (current == null) return const SizedBox.shrink();
+    // A finished lesson gives its place to the next one: one tap goes on.
+    final upNext = ref.watch(upNextProvider);
+    final lesson = upNext ?? current;
     final t = AppLocalizations.of(context);
     final p = AppPalette.of(context);
     final landscape = MediaQuery.orientationOf(context) == Orientation.landscape;
     final playing = ref.watch(playbackStateProvider.select((s) => s.value?.playing ?? false));
-    final position = ref.watch(positionProvider).value ?? Duration.zero;
-    final total = lesson.duration.inSeconds;
-
+    final position = upNext != null ? Duration.zero : ref.watch(positionProvider).value ?? Duration.zero;
     final player = ref.read(playerProvider.notifier);
 
-    return Dismissible(
+    final failed = ref.watch(playerProvider.select((s) => s.failed));
+
+    final bar = Dismissible(
       key: ValueKey(lesson.id),
       onDismissed: (_) => player.close(),
-      child: Material(
-        color: p.controlSurface,
-        child: InkWell(
-          onTap: () => LessonPage.open(context, lesson.id),
-          child: SafeArea(
-            top: false,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                LinearProgressIndicator(
-                  value: total == 0 ? 0 : (position.inSeconds / total).clamp(0.0, 1.0),
-                  minHeight: 2,
-                  backgroundColor: p.border,
+      child: EdgeProgress(
+        position.inSeconds / lesson.duration.inSeconds,
+        child: Material(
+          color: p.card,
+          child: InkWell(
+            onTap: () => LessonPage.open(context, lesson.id, asLast: true),
+            child: SafeArea(
+              left: false,
+              right: false,
+              top: false,
+              child: Padding(
+                padding: EdgeInsetsDirectional.fromSTEB(
+                  pageEdge(context) - 2,
+                  landscape ? 6 : 12,
+                  pageEdge(context) - 14,
+                  landscape ? 6 : 12,
                 ),
-                SizedBox(
-                  height: landscape ? 52 : 64,
-                  child: Padding(
-                    padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 4, 0),
-                    child: Row(
-                      children: [
-                        // The words come first where there is little room.
-                        if (MediaQuery.sizeOf(context).width >= 400) ...[
-                          KitabCover(kitab: lesson.kitab, width: landscape ? 28 : 34, radius: 4),
-                          const SizedBox(width: 12),
+                child: Row(
+                  children: [
+                    // The words come first where there is little room.
+                    if (MediaQuery.sizeOf(context).width >= 380) ...[
+                      KitabCover(kitab: lesson.kitab, width: landscape ? 28 : 36, radius: 6),
+                      const SizedBox(width: 12),
+                    ],
+                    Expanded(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // A long name is a little smaller, then takes more lines. It is never cut; as in the
+                          // header, very large letters are held back, or its words would not fit.
+                          MediaQuery.withClampedTextScaling(
+                            maxScaleFactor: 1.3,
+                            child: LayoutBuilder(
+                              builder: (_, room) => FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: AlignmentDirectional.centerStart,
+                                child: ConstrainedBox(
+                                  constraints: BoxConstraints(maxWidth: room.maxWidth / .85),
+                                  child: KitabName(lesson.kitab, lesson: lesson.number, size: 15, height: 21),
+                                ),
+                              ),
+                            ),
+                          ),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              failed
+                                  ? t.playbackFailed
+                                  : upNext != null
+                                  ? t.nextUp(lesson.number)
+                                  : formatProgress(position, lesson.duration),
+                              maxLines: 1,
+                              style: TextStyle(
+                                fontSize: 14,
+                                height: 20 / 14,
+                                color: failed ? p.destructive : p.muted,
+                                fontFeatures: const [FontFeature.tabularFigures()],
+                              ),
+                            ),
+                          ),
                         ],
-                        Expanded(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text.rich(
-                                TextSpan(
-                                  children: [
-                                    TextSpan(
-                                      text: t.lessonN(lesson.number),
-                                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: p.title),
-                                    ),
-                                    TextSpan(
-                                      text: '  ·  ${lesson.kitab.title}',
-                                      style: TextStyle(fontFamily: UiFonts.classical, fontSize: 14, color: p.body),
-                                    ),
-                                  ],
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              Text(
-                                formatProgress(position, lesson.duration),
-                                maxLines: 1,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: playing ? p.primary : p.muted,
-                                  fontFeatures: const [FontFeature.tabularFigures()],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        // Play controls keep their order in every language.
-                        Directionality(
-                          textDirection: TextDirection.ltr,
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              IconButton(
-                                tooltip: t.previousLesson,
-                                visualDensity: VisualDensity.compact,
-                                icon: const Icon(Icons.skip_previous_rounded),
-                                onPressed: () => player.skip(-1),
-                              ),
-                              IconButton.filled(
-                                onPressed: player.togglePlay,
-                                iconSize: 24,
-                                // The brand colour with a white icon in every theme (dark theme primary is pale).
-                                style: IconButton.styleFrom(
-                                  backgroundColor: AppPalette.light.primary,
-                                  foregroundColor: Colors.white,
-                                ),
-                                icon: Icon(playing ? Icons.pause_rounded : Icons.play_arrow_rounded),
-                              ),
-                              const NextLessonButton(),
-                            ],
-                          ),
-                        ),
-                        IconButton(
-                          tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-                          visualDensity: VisualDensity.compact,
-                          iconSize: 18,
-                          color: p.muted,
-                          icon: const Icon(Icons.close_rounded),
-                          onPressed: player.close,
-                        ),
-                      ],
+                      ),
                     ),
-                  ),
+                    const SizedBox(width: 8),
+                    // Play controls keep their order in every language.
+                    Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            tooltip: t.previousLesson,
+                            visualDensity: VisualDensity.compact,
+                            icon: const Icon(AppIcons.previous),
+                            onPressed: () => player.skip(-1),
+                          ),
+                          IconButton.filled(
+                            onPressed: upNext != null ? () => player.open(upNext) : player.togglePlay,
+                            style: IconButton.styleFrom(backgroundColor: p.primary, foregroundColor: p.onPrimary),
+                            icon: Icon(playing ? AppIcons.pause : AppIcons.play, size: 20),
+                          ),
+                          const NextLessonButton(),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    IconButton(
+                      tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                      visualDensity: VisualDensity.compact,
+                      iconSize: 18,
+                      color: p.muted,
+                      icon: const Icon(AppIcons.close),
+                      onPressed: player.close,
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),
       ),
+    );
+    if (!rises) return bar;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOutCubic,
+      builder: (_, up, child) => ClipRect(
+        child: Align(alignment: Alignment.topCenter, heightFactor: up, child: child),
+      ),
+      child: bar,
     );
   }
 }

@@ -1,0 +1,48 @@
+{
+ "shubuhat": {
+  "15": [
+   91,
+   null,
+   "his explanation goes on to note 59 on page 91; lesson 16 opens with the text of page 90"
+  ],
+  "19": [
+   113,
+   null,
+   "ends with the verses of the note at the foot of page 113; lesson 20 opens with the text of that page"
+  ],
+  "20": [
+   117,
+   null,
+   "ends with the note at the foot of page 117; lesson 21 opens with the text of that page"
+  ]
+ },
+ "jahiliya": {
+  "12": [
+   61,
+   0.395,
+   "reads on to 'فهو الذي يجب الاقتداء به'; lesson 13 reads the title and the text of page 60 again, then goes on from there"
+  ]
+ },
+ "tahawiya": {
+  "1": [
+   13,
+   0.375,
+   "ends at 'بمصر ودفن بالقرافة', the end of al-Tahawi's life; page 14 is empty, 15-16 (the publisher's preface) are read in no lesson"
+  ],
+  "83": [
+   371,
+   0.695,
+   "ends at 'المفارق للجماعة'; pages 371-377 are not read in any lesson (lesson 84's start is right)"
+  ],
+  "98": [
+   456,
+   0.237,
+   "ends at 'وهو مما ينزه الرب عنه'; pages 456-461 are not read in any lesson (lesson 99 starts at 'وأجمع المسلمون')"
+  ],
+  "106": [
+   494,
+   0.684,
+   "ends at 'بمنه وكرمه'; pages 494-500 are not read in any lesson (lesson 107's start is right)"
+  ]
+ }
+}

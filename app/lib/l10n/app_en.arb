@@ -11,6 +11,17 @@
       }
     }
   },
+  "lessonsFromTo": "Lessons {from}–{to}",
+  "@lessonsFromTo": {
+    "placeholders": {
+      "from": {
+        "type": "int"
+      },
+      "to": {
+        "type": "int"
+      }
+    }
+  },
   "pageN": "Page {page}",
   "@pageN": {
     "placeholders": {
@@ -19,7 +30,6 @@
       }
     }
   },
-  "continueListening": "Continue listening",
   "completedCount": "Listened to {done} of {total}",
   "@completedCount": {
     "placeholders": {
@@ -69,18 +79,10 @@
   "appearance": "Appearance",
   "themeSystem": "Auto",
   "themeLight": "Light",
-  "themeSepia": "Paper",
+  "themeSepia": "Cream",
   "themeDark": "Dark",
   "megabytes": "{mb} MB",
   "@megabytes": {
-    "placeholders": {
-      "mb": {
-        "type": "String"
-      }
-    }
-  },
-  "storageUsed": "Downloads: {mb} MB",
-  "@storageUsed": {
     "placeholders": {
       "mb": {
         "type": "String"
@@ -95,7 +97,6 @@
       }
     }
   },
-  "nowPlaying": "Now playing",
   "paused": "Paused",
   "downloads": "Downloads",
   "downloadAll": "Download all",
@@ -113,10 +114,32 @@
     }
   },
   "lessonExplains": "The lesson that explains this page",
+  "notInAudio": "This page isn't read in any lesson",
   "stepByStep": "Step by step",
   "stepByStepHelp": "Lessons open in order",
+  "keepAwake": "Keep the screen on",
+  "keepAwakeHelp": "While you are in a lesson",
+  "order": "Order",
+  "orderByLessons": "Number of lessons",
+  "orderDefault": "Default",
+  "orderByLevel": "Level (beginner to advanced)",
+  "orderOwn": "My order",
+  "showAsList": "Show as a list",
+  "showCovers": "Show the covers",
+  "moveHint": "Press and hold a kitab to move it",
+  "bookmarksHelp": "To keep your place, tap this sign inside a lesson.",
+  "madeBy": "Prepared by",
   "dailyReminder": "Reminder",
   "notificationsOff": "Notifications are off for this app. Turn them on in the phone's settings.",
+  "reminderOff": "Turn off this reminder",
+  "reminderTogether": "{kitab} is at the same time: one notification comes for both.",
+  "@reminderTogether": {
+    "placeholders": {
+      "kitab": {
+        "type": "String"
+      }
+    }
+  },
   "reminderTitle": "Time for your lesson",
   "reminderNext": "Lesson {n} is waiting for you",
   "@reminderNext": {
@@ -126,7 +149,6 @@
       }
     }
   },
-  "upNext": "Up next",
   "finishFirst": "Finish lesson {n} first",
   "@finishFirst": {
     "placeholders": {
@@ -146,5 +168,107 @@
         "type": "String"
       }
     }
-  }
+  },
+  "stopDownload": "Stop download",
+  "nextUp": "Next: lesson {n}",
+  "@nextUp": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "bookmarks": "Bookmarks",
+  "addBookmark": "Bookmark",
+  "bookmarkSaved": "Bookmark saved",
+  "noBookmarks": "No bookmarks",
+  "deleteBookmark": "Delete bookmark",
+  "bookmarkDeleted": "Bookmark deleted",
+  "note": "Note",
+  "writeNote": "Write a note",
+  "noteHint": "What did you learn here?",
+  "goToPage": "Go to page",
+  "go": "Go",
+  "orderChanged": "Order changed",
+  "undo": "Undo",
+  "kitabDownloadNote": "This kitab is downloaded once ({mb} MB), then it opens without internet.",
+  "downloadKitab": "Download the kitab",
+  "@kitabDownloadNote": {
+    "placeholders": {
+      "mb": {
+        "type": "String"
+      }
+    }
+  },
+  "kitabDone": "Alhamdulillah, you finished the kitab",
+  "otherKitab": "Choose another kitab",
+  "lastLessonReached": "You reached the last lesson",
+  "lessonsLeft": "Not finished yet: lessons {list}",
+  "finishLesson": "Finish lesson {n}",
+  "listSep": ", ",
+  "@lessonsLeft": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "@finishLesson": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "continueLesson": "Continue lesson {n}",
+  "startLesson": "Start lesson {n}",
+  "minutesLeft": "{m} min left",
+  "heard": "Listened",
+  "gigabytes": "{gb} GB",
+  "repeat": "Repeat",
+  "bookmark": "Bookmark",
+  "@continueLesson": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "@startLesson": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "@minutesLeft": {
+    "placeholders": {
+      "m": {
+        "type": "int"
+      }
+    }
+  },
+  "@gigabytes": {
+    "placeholders": {
+      "gb": {
+        "type": "String"
+      }
+    }
+  },
+  "stopTimer": "Timer",
+  "stopTimerHelp": "When the sound stops by itself",
+  "stopNever": "Off",
+  "stopWithLesson": "When this lesson ends",
+  "stopAtEnd": "At the end",
+  "search": "Search",
+  "searchHint": "Topic, lesson or page",
+  "searchNumbers": "Lesson or page",
+  "nothingFound": "Nothing found.",
+  "searchHelp": "Try a lesson number, a page number, or the name of the topic in Arabic.",
+  "continueLearning": "Continue learning",
+  "nowPlaying": "Now playing",
+  "otherStarted": "Others you started",
+  "allKutub": "All kitabs",
+  "welcome": "Welcome",
+  "welcomeHint": "Tap the kitab you want to listen to."
 }

@@ -1,0 +1,68 @@
+{
+ "shubuhat": {
+  "3": [
+   16,
+   "lesson 2 ended on page 16; page 16 is read at 8 minutes"
+  ],
+  "4": [
+   21,
+   "lesson 3 ended in the middle of page 21"
+  ],
+  "5": [
+   24,
+   "lesson 4 ended on page 24; page 25 is read at 8 minutes"
+  ],
+  "6": [
+   30,
+   "lesson 5 ended on page 30; page 30 is read at 8 minutes"
+  ],
+  "7": [
+   36,
+   "lesson 6 ended on page 36"
+  ],
+  "8": [
+   43,
+   "lesson 7 ended on page 43"
+  ],
+  "9": [
+   48,
+   "lesson 8 ended with page 47"
+  ],
+  "10": [
+   52,
+   "lesson 9 ended on page 52"
+  ],
+  "11": [
+   56,
+   "lesson 10 ended on page 56"
+  ],
+  "12": [
+   63,
+   "lesson 11 ended on page 63; page 66 is read at 40 minutes, page 69 at the end"
+  ],
+  "13": [
+   69,
+   "lesson 12 ended on page 69"
+  ],
+  "14": [
+   78,
+   "lesson 13 ended on page 78"
+  ],
+  "15": [
+   82,
+   "lesson 14 ended on page 82"
+  ],
+  "17": [
+   96,
+   "lesson 16 ended on page 96"
+  ],
+  "18": [
+   101,
+   "lesson 17 ended on page 101"
+  ],
+  "19": [
+   108,
+   "lesson 18 ended with page 107"
+  ]
+ }
+}

@@ -1,56 +1,35 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart' show DateFormat;
 
 import '../../../../core/config/app_config.dart';
+import '../../../../core/theme/app_icons.dart';
 import '../../../../core/theme/app_palette.dart';
-import '../../../../core/utils/ethiopian_time.dart';
+import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/utils/format.dart';
-import '../../../reminder/presentation/widgets/time_wheel.dart';
-import '../../../../core/widgets/soft_back_button.dart';
+import '../../../../core/widgets/fading_top.dart';
+import '../../../../core/widgets/icon_row.dart';
+import '../../../../core/widgets/page_edges.dart';
+import '../../../../core/widgets/page_header.dart';
+import '../../../../core/widgets/sheet_title.dart';
+import '../../../../core/widgets/soft_card.dart';
 import '../../../../l10n/gen/app_localizations.dart';
 import '../../../downloads/data/storage_places.dart';
 import '../../../downloads/presentation/downloads_providers.dart';
-import '../../../reminder/presentation/reminder_providers.dart';
+import '../../../lessons/presentation/providers/lessons_providers.dart';
+import '../../../reminder/presentation/widgets/reminder_sheet.dart';
 import '../../domain/entities/app_settings.dart';
 import '../settings_providers.dart';
+import '../../../lessons/presentation/widgets/kitab_name.dart';
 
-/// Five rows in two quiet groups: a name, and on the right what it is set to. Whatever
-/// needs choosing opens in a sheet, so the page itself stays short.
+/// Six rows on three cards: a name, and at the end what it is set to. Whatever
+/// needs choosing opens in a sheet, so the page itself stays short. Who made the app stands at the foot.
 class SettingsPage extends ConsumerWidget {
-  const SettingsPage({super.key, this.showSteps = false});
+  const SettingsPage({super.key});
 
-  /// Opened from a locked lesson: step by step lights up for a moment, to be found at once.
-  final bool showSteps;
-
-  static Future<void> open(BuildContext context, {bool showSteps = false}) =>
-      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => SettingsPage(showSteps: showSteps)));
+  static Future<void> open(BuildContext context) =>
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SettingsPage()));
 
   static const _languageNames = {'am': 'አማርኛ', 'ar': 'العربية', 'en': 'English'};
-
-  /// On: ask the phone first (Android 13+), and say so when notifications are blocked.
-  Future<void> _setReminder(BuildContext context, WidgetRef ref, bool on) async {
-    final notifications = ref.read(reminderNotificationsProvider);
-    if (on && notifications != null && !await notifications.allow()) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).notificationsOff)));
-      }
-      return;
-    }
-    ref.read(settingsProvider.notifier).setReminder(on: on);
-  }
-
-  static Future<T?> _sheet<T>(BuildContext context, Widget child) => showModalBottomSheet<T>(
-    context: context,
-    showDragHandle: true,
-    useSafeArea: true,
-    isScrollControlled: true,
-    builder: (_) => SafeArea(
-      child: SingleChildScrollView(padding: const EdgeInsets.fromLTRB(20, 0, 20, 16), child: child),
-    ),
-  );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -59,201 +38,189 @@ class SettingsPage extends ConsumerWidget {
     final ctrl = ref.read(settingsProvider.notifier);
     ref.watch(downloadsProvider); // refresh the storage figure when downloads change
     final bytes = ref.read(downloadsProvider.notifier).totalBytes;
-    final at = settings.reminderMinutes;
-    final time = Localizations.localeOf(context).languageCode == 'am'
-        ? EthiopianTime.format(at)
-        : MaterialLocalizations.of(context).formatTimeOfDay(
-            TimeOfDay(hour: at ~/ 60, minute: at % 60),
-            alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
-          );
+    final reminders = settings.reminders;
+    final edge = pageEdge(context, maxWidth: listWidth);
 
     return Scaffold(
-      appBar: AppBar(
-        leadingWidth: 60,
-        leading: const Center(child: SoftBackButton()),
-        title: Text(t.settings),
-      ),
       body: SafeArea(
-        top: false,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560),
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-              children: [
-                _Group(
-                  children: [
-                    _Glow(
-                      on: showSteps,
-                      child: _Row(
-                        icon: Icons.stairs_outlined,
-                        title: t.stepByStep,
-                        subtitle: t.stepByStepHelp,
-                        onTap: () => ctrl.setStepByStep(!settings.stepByStep),
-                        trailing: Switch(value: settings.stepByStep, onChanged: ctrl.setStepByStep),
+        left: false,
+        right: false,
+        bottom: false,
+        child: Column(
+          children: [
+            PageHeader(maxWidth: listWidth, title: Text(t.settings)),
+            Expanded(
+              child: FadingTop(
+                child: CustomScrollView(
+                  slivers: [
+                    SliverPadding(
+                      padding: EdgeInsets.fromLTRB(edge, 4, edge, 0),
+                      sliver: SliverToBoxAdapter(
+                        child: Column(
+                          spacing: 16,
+                          children: [
+                            SoftCard(
+                              child: Column(
+                                children: [
+                                  IconRow(
+                                    icon: AppIcons.stairs,
+                                    title: t.stepByStep,
+                                    subtitle: t.stepByStepHelp,
+                                    onTap: () => ctrl.setStepByStep(!settings.stepByStep),
+                                    trailing: Switch(value: settings.stepByStep, onChanged: ctrl.setStepByStep),
+                                  ),
+                                  IconRow(
+                                    icon: AppIcons.bell,
+                                    title: t.dailyReminder,
+                                    // One: when it comes. More: how many; the sheet has them all.
+                                    subtitle: reminders.length == 1
+                                        ? reminderWhen(context, reminders.values.single)
+                                        : null,
+                                    trailing: _Value(reminders.length > 1 ? '${reminders.length}' : ''),
+                                    onTap: () => showAppSheet<void>(context, const _RemindersSheet(), side: 20),
+                                  ),
+                                  IconRow(
+                                    icon: AppIcons.bulb,
+                                    title: t.keepAwake,
+                                    subtitle: t.keepAwakeHelp,
+                                    onTap: () => ctrl.setKeepAwake(!settings.keepAwake),
+                                    trailing: Switch(value: settings.keepAwake, onChanged: ctrl.setKeepAwake),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            SoftCard(
+                              child: Column(
+                                children: [
+                                  IconRow(icon: AppIcons.sun, title: t.appearance),
+                                  _Themes(selected: settings.theme, onPick: ctrl.setTheme),
+                                ],
+                              ),
+                            ),
+                            SoftCard(
+                              child: Column(
+                                children: [
+                                  IconRow(
+                                    icon: AppIcons.globe,
+                                    title: t.language,
+                                    trailing: _Value(
+                                      _languageNames[Localizations.localeOf(context).languageCode] ?? '',
+                                    ),
+                                    onTap: () => showAppSheet<void>(context, const _LanguageSheet(), side: 20),
+                                  ),
+                                  IconRow(
+                                    icon: AppIcons.download,
+                                    title: t.downloads,
+                                    trailing: _Value(t.megabytes(bytes == 0 ? '0' : formatMegabytes(bytes))),
+                                    onTap: () => showAppSheet<void>(context, const _DownloadsSheet(), side: 20),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                    _Row(
-                      icon: Icons.notifications_none_rounded,
-                      title: t.dailyReminder,
-                      subtitle: settings.reminderOn ? '$time · ${_days(context, settings.reminderDays)}' : null,
-                      onTap: () => settings.reminderOn
-                          ? _sheet<void>(context, const _ReminderSheet())
-                          : _setReminder(context, ref, true),
-                      trailing: Switch(value: settings.reminderOn, onChanged: (on) => _setReminder(context, ref, on)),
+                    // At the foot of the page, or after the cards when they fill it.
+                    const SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: Align(alignment: Alignment.bottomCenter, child: _MadeBy()),
                     ),
                   ],
                 ),
-                const SizedBox(height: 16),
-                _Group(
-                  children: [
-                    _Row(
-                      icon: Icons.translate_rounded,
-                      title: t.language,
-                      value: _languageNames[Localizations.localeOf(context).languageCode] ?? '',
-                      onTap: () => _sheet<void>(context, const _LanguageSheet()),
-                    ),
-                    _Row(
-                      icon: Icons.palette_outlined,
-                      title: t.appearance,
-                      trailing: _Themes(selected: settings.theme, onPick: ctrl.setTheme),
-                    ),
-                    _Row(
-                      icon: Icons.arrow_circle_down_outlined,
-                      title: t.downloads,
-                      value: t.megabytes(formatMegabytes(bytes)),
-                      onTap: () => _sheet<void>(context, const _DownloadsSheet()),
-                    ),
-                  ],
-                ),
-              ],
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );
   }
-
-  /// "Every day", or the short names of the days.
-  static String _days(BuildContext context, Set<int> days) {
-    if (days.length == 7) return AppLocalizations.of(context).everyDay;
-    final name = DateFormat.E(Localizations.localeOf(context).languageCode);
-    return [for (final d in days.toList()..sort()) name.format(_weekday(d))].join(' · ');
-  }
-
-  /// Some date on that day of the week (1 January 2024 was a Monday).
-  static DateTime _weekday(int day) => DateTime(2024, 1, day);
 }
 
-class _SheetTitle extends StatelessWidget {
-  const _SheetTitle(this.text);
+class _MadeBy extends StatelessWidget {
+  const _MadeBy();
+
+  @override
+  Widget build(BuildContext context) {
+    final p = AppPalette.of(context);
+    final small = TextStyle(fontSize: 14, height: 21 / 14, color: p.muted);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(20, 28, 20, 20 + MediaQuery.paddingOf(context).bottom),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(AppLocalizations.of(context).madeBy, style: small),
+          Text(
+            AppInfo.maker,
+            style: TextStyle(fontSize: 16, height: 26 / 16, fontWeight: FontWeight.w600, color: p.title),
+          ),
+          Text(AppInfo.version, style: small),
+        ],
+      ),
+    );
+  }
+}
+
+/// What a row is set to, and that a tap opens it.
+class _Value extends StatelessWidget {
+  const _Value(this.text);
 
   final String text;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 14),
-    child: Text(
-      text,
-      textAlign: TextAlign.center,
-      style: TextStyle(fontSize: 17, fontWeight: FontWeight.w500, color: AppPalette.of(context).title),
-    ),
-  );
-}
-
-/// The time on a wheel, as in the Khatmah app, and the days from Monday to Sunday.
-class _ReminderSheet extends ConsumerStatefulWidget {
-  const _ReminderSheet();
-
-  @override
-  ConsumerState<_ReminderSheet> createState() => _ReminderSheetState();
-}
-
-class _ReminderSheetState extends ConsumerState<_ReminderSheet> {
-  late int _minutes = ref.read(settingsProvider).reminderMinutes;
-  late final Set<int> _days = {...ref.read(settingsProvider).reminderDays};
-
-  /// One day always stays: without any, the switch is the way to turn it off.
-  void _toggle(int day) => setState(() {
-    if (!_days.remove(day) || _days.isEmpty) _days.add(day);
-  });
-
-  @override
   Widget build(BuildContext context) {
-    final t = AppLocalizations.of(context);
-    final m = MaterialLocalizations.of(context);
-    final full = DateFormat.EEEE(Localizations.localeOf(context).languageCode);
-    final landscape = MediaQuery.orientationOf(context) == Orientation.landscape;
-    return Column(
+    final p = AppPalette.of(context);
+    return Row(
       mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
       children: [
-        _SheetTitle(t.dailyReminder),
-        SizedBox(
-          height: landscape ? 120 : 180,
-          child: TimeWheel(minutes: _minutes, onChanged: (at) => _minutes = at),
-        ),
-        const SizedBox(height: 14),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            for (var day = 1; day <= 7; day++)
-              _Day(
-                letter: m.narrowWeekdays[day % 7], // that list begins with Sunday
-                name: full.format(SettingsPage._weekday(day)),
-                selected: _days.contains(day),
-                onTap: () => _toggle(day),
-              ),
-          ],
-        ),
-        const SizedBox(height: 18),
-        FilledButton(
-          onPressed: () {
-            ref.read(settingsProvider.notifier).setReminder(minutes: _minutes, days: _days);
-            Navigator.pop(context);
-          },
-          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-          child: Text(m.saveButtonLabel),
-        ),
+        if (text.isNotEmpty) Text(text, style: TextStyle(fontSize: 15, color: p.muted)),
+        Icon(AppIcons.forward, size: 18, color: p.icon),
       ],
     );
   }
 }
 
-class _Day extends StatelessWidget {
-  const _Day({required this.letter, required this.name, required this.selected, required this.onTap});
-
-  final String letter, name;
-  final bool selected;
-  final VoidCallback onTap;
+/// Every kitab with its bell, so all the times are seen in one place. A tap sets one.
+class _RemindersSheet extends ConsumerWidget {
+  const _RemindersSheet();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final p = AppPalette.of(context);
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: name,
-      excludeSemantics: true,
-      onTap: onTap,
-      child: Material(
-        color: selected ? p.primary : p.controlSurface,
-        shape: CircleBorder(side: BorderSide(color: selected ? p.primary : p.border)),
-        child: InkWell(
-          onTap: onTap,
-          customBorder: const CircleBorder(),
-          child: SizedBox.square(
-            dimension: 36,
-            child: Center(
-              child: Text(
-                letter,
-                textScaler: TextScaler.noScaling,
-                style: TextStyle(fontSize: 14, color: selected ? p.onPrimary : p.muted),
+    final reminders = ref.watch(settingsProvider.select((s) => s.reminders));
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SheetTitle(AppLocalizations.of(context).dailyReminder),
+        for (final kitab in [...?ref.watch(shelfProvider).value?.map((b) => b.kitab)])
+          InkWell(
+            onTap: () => showReminderSheet(context, kitab),
+            borderRadius: BorderRadius.circular(AppPalette.rowRadius),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 54),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          KitabName(kitab, size: 16, height: 26, bold: false, maxLines: 1),
+                          if (reminders[kitab.number] case final reminder?)
+                            Text(reminderWhen(context, reminder), style: TextStyle(fontSize: 14, color: p.muted)),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    ReminderIcon(on: reminders.containsKey(kitab.number)),
+                  ],
+                ),
               ),
             ),
           ),
-        ),
-      ),
+      ],
     );
   }
 }
@@ -268,7 +235,7 @@ class _LanguageSheet extends ConsumerWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _SheetTitle(t.language),
+        SheetTitle(t.language),
         for (final code in AppSettings.supportedLanguages)
           _Option(
             label: SettingsPage._languageNames[code]!,
@@ -300,7 +267,7 @@ class _DownloadsSheet extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _SheetTitle(t.downloads),
+        SheetTitle(t.downloads),
         if (places.length > 1) ...[
           for (final place in places)
             _Option(
@@ -315,10 +282,7 @@ class _DownloadsSheet extends ConsumerWidget {
         if (at != null)
           Container(
             padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: p.controlSurface,
-              borderRadius: BorderRadius.circular(AppPalette.sheetRadius),
-            ),
+            decoration: BoxDecoration(color: p.canvas, borderRadius: BorderRadius.circular(AppPalette.rowRadius)),
             child: Row(
               children: [
                 Icon(Icons.folder_outlined, size: 22, color: p.primary),
@@ -333,14 +297,14 @@ class _DownloadsSheet extends ConsumerWidget {
                       Text(
                         at.path.substring(at.path.indexOf('Android/').clamp(0, at.path.length)).replaceAll('/', ' › '),
                         textDirection: TextDirection.ltr,
-                        style: TextStyle(fontSize: 12, color: p.muted, height: 1.4),
+                        style: TextStyle(fontSize: 14, color: p.muted, height: 1.4),
                       ),
                     ],
                   ),
                 ),
                 if (places.length == 1) ...[
                   const SizedBox(width: 8),
-                  Text(free(at), style: TextStyle(fontSize: 12, color: p.muted)),
+                  Text(free(at), style: TextStyle(fontSize: 14, color: p.muted)),
                 ],
               ],
             ),
@@ -364,7 +328,7 @@ class _Option extends StatelessWidget {
     final p = AppPalette.of(context);
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(AppPalette.radius),
+      borderRadius: BorderRadius.circular(AppPalette.rowRadius),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8),
         child: SizedBox(
@@ -375,8 +339,8 @@ class _Option extends StatelessWidget {
               Expanded(
                 child: Text(label, style: TextStyle(fontSize: 15, color: selected ? p.primary : p.title)),
               ),
-              if (detail != null) Text(detail!, style: TextStyle(fontSize: 12, color: p.muted)),
-              SizedBox(width: 34, child: selected ? Icon(Icons.check_rounded, size: 20, color: p.primary) : null),
+              if (detail != null) Text(detail!, style: TextStyle(fontSize: 14, color: p.muted)),
+              SizedBox(width: 34, child: selected ? Icon(AppIcons.check, size: 20, color: p.primary) : null),
             ],
           ),
         ),
@@ -385,82 +349,7 @@ class _Option extends StatelessWidget {
   }
 }
 
-/// Rows that belong together on one soft card.
-class _Group extends StatelessWidget {
-  const _Group({required this.children});
-
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = AppPalette.of(context);
-    return Material(
-      color: p.controlSurface,
-      borderRadius: BorderRadius.circular(AppPalette.sheetRadius + 4),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        children: [
-          for (final (i, row) in children.indexed) ...[
-            if (i > 0) Divider(height: 1, thickness: 1, indent: 50, color: p.border),
-            row,
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _Row extends StatelessWidget {
-  const _Row({required this.icon, required this.title, this.subtitle, this.value, this.trailing, this.onTap});
-
-  final IconData icon;
-  final String title;
-  final String? subtitle, value;
-  final Widget? trailing;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = AppPalette.of(context);
-    return InkWell(
-      onTap: onTap,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 60),
-        child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 12, 8),
-          child: Row(
-            children: [
-              Icon(icon, size: 20, color: p.muted),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title, style: TextStyle(fontSize: 15, color: p.title)),
-                    if (subtitle != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 2),
-                        child: Text(subtitle!, style: TextStyle(fontSize: 12.5, color: p.muted)),
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              if (value != null) ...[
-                Text(value!, style: TextStyle(fontSize: 14, color: p.muted)),
-                const SizedBox(width: 2),
-                Icon(Icons.chevron_right_rounded, size: 20, color: p.muted),
-              ],
-              ?trailing,
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// The themes as small circles in their own colours; "auto" is half light, half dark.
+/// The themes in their own colours, with their names; "auto" is half light, half dark.
 class _Themes extends StatelessWidget {
   const _Themes({required this.selected, required this.onPick});
 
@@ -471,77 +360,70 @@ class _Themes extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final p = AppPalette.of(context);
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (final (theme, name, colours) in [
-          (ThemePreference.system, t.themeSystem, [AppPalette.light.canvas, AppPalette.dark.canvas]),
-          (ThemePreference.light, t.themeLight, [AppPalette.light.canvas]),
-          (ThemePreference.sepia, t.themeSepia, [AppPalette.sepia.secondaryNeutral]),
-          (ThemePreference.dark, t.themeDark, [AppPalette.dark.canvas]),
-        ])
-          Semantics(
-            button: true,
-            selected: theme == selected,
-            label: name,
-            child: Tooltip(
-              message: name,
-              excludeFromSemantics: true,
-              child: InkResponse(
-                onTap: () => onPick(theme),
-                radius: 20,
-                child: SizedBox(
-                  width: 38,
-                  height: 44,
-                  child: Center(
-                    child: Container(
-                      width: 30,
-                      height: 30,
-                      padding: const EdgeInsets.all(3),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: theme == selected ? p.primary : Colors.transparent, width: 2),
-                      ),
-                      child: DecoratedBox(
+    final white = AppPalette.light.card, black = AppPalette.dark.card;
+    // A little stronger than the cream of the cards, or it would look white among the others.
+    const cream = Color(0xFFF0E5CD);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(10, 0, 10, 12),
+      child: Row(
+        spacing: 8,
+        children: [
+          for (final (theme, name, left, right) in [
+            (ThemePreference.system, t.themeSystem, white, black),
+            (ThemePreference.light, t.themeLight, white, white),
+            (ThemePreference.sepia, t.themeSepia, cream, cream),
+            (ThemePreference.dark, t.themeDark, black, black),
+          ])
+            Expanded(
+              child: Semantics(
+                button: true,
+                selected: theme == selected,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => onPick(theme),
+                  child: Column(
+                    children: [
+                      Container(
+                        height: 56,
+                        alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(color: p.secondaryBorder),
-                          gradient: LinearGradient(
-                            colors: [colours.first, colours.first, colours.last, colours.last],
-                            stops: const [0, 0.5, 0.5, 1],
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(
+                            color: theme == selected ? p.primary : p.track,
+                            width: theme == selected ? 2.5 : 1,
+                          ),
+                          gradient: LinearGradient(colors: [left, left, right, right], stops: const [0, .5, .5, 1]),
+                        ),
+                        child: theme == selected
+                            ? Icon(
+                                AppIcons.check,
+                                size: 22,
+                                color: left == right && left != black
+                                    ? AppPalette.light.primary
+                                    : AppPalette.dark.primary,
+                              )
+                            : null,
+                      ),
+                      const SizedBox(height: 6),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          name,
+                          style: TextStyle(
+                            fontSize: 14,
+                            height: 20 / 14,
+                            fontWeight: theme == selected ? FontWeight.w600 : FontWeight.w400,
+                            color: theme == selected ? p.title : p.muted,
                           ),
                         ),
                       ),
-                    ),
+                    ],
                   ),
                 ),
               ),
             ),
-          ),
-      ],
-    );
-  }
-}
-
-/// Lights up its row twice, softly, then leaves it alone.
-class _Glow extends StatelessWidget {
-  const _Glow({required this.on, required this.child});
-
-  final bool on;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    if (!on) return child;
-    final light = AppPalette.of(context).secondaryBorder;
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: 2),
-      duration: const Duration(milliseconds: 2200),
-      builder: (context, t, child) => ColoredBox(
-        color: light.withValues(alpha: 0.8 * (1 - (2 * (t % 1) - 1).abs())),
-        child: child,
+        ],
       ),
-      child: child,
     );
   }
 }

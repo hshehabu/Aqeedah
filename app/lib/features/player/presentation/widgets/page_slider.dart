@@ -1,16 +1,22 @@
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:pdfrx/pdfrx.dart';
 
 import '../../../../core/theme/app_palette.dart';
+import '../../../../core/widgets/page_edges.dart';
+import '../../../../l10n/gen/app_localizations.dart';
+import 'page_number_sheet.dart';
+import 'player_panel.dart';
 import 'scan_colors.dart';
 import 'scan_page.dart';
 import 'scan_pictures.dart';
 
-/// A thin slider over all the pages. It runs from right to left, like the book, in every
+/// A slider over all the pages. It runs from right to left, like the book, in every
 /// language. While it is dragged [target] holds the page under the thumb, which [PageScrub]
-/// shows in the place of the kitab; the kitab itself moves there on release.
+/// shows in the place of the kitab; the kitab itself moves there on release. In a thick book a thumb cannot
+/// hit one page: a tap on the number asks for it.
 class PageSlider extends StatelessWidget {
   const PageSlider({
     super.key,
@@ -18,18 +24,28 @@ class PageSlider extends StatelessWidget {
     required this.target,
     required this.count,
     required this.onGo,
-    this.label = _plain,
+    this.first = 1,
+    this.offset = 0,
   });
 
   final ValueNotifier<int> page;
   final ValueNotifier<int?> target;
-  final int count;
+
+  /// The first page and the last ([count]).
+  final int first, count;
   final ValueChanged<int> onGo;
 
-  /// The number to show for a page.
-  final String Function(int page) label;
+  /// Printed number minus page of the file, as in Kitab.pageOffset.
+  final int offset;
 
-  static String _plain(int page) => '$page';
+  String label(int page) => '${page + offset}';
+
+  Future<void> _ask(BuildContext context) async {
+    final printed = await askPageNumber(context, first: math.max(1, first + offset), last: count + offset);
+    if (printed == null) return;
+    page.value = printed - offset;
+    onGo(printed - offset);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -40,61 +56,61 @@ class PageSlider extends StatelessWidget {
         label(page),
         textAlign: TextAlign.center,
         style: TextStyle(
-          fontSize: 13,
-          fontWeight: current ? FontWeight.w500 : FontWeight.w400,
+          fontSize: 14,
+          fontWeight: current ? FontWeight.w600 : FontWeight.w400,
           color: current ? p.title : p.muted,
           fontFeatures: const [FontFeature.tabularFigures()],
         ),
       ),
     );
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: p.controlSurface,
-        border: Border(top: BorderSide(color: p.border)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Directionality(
-          textDirection: TextDirection.rtl,
-          child: ListenableBuilder(
-            listenable: Listenable.merge([page, target]),
-            builder: (context, _) {
-              final shown = target.value ?? page.value;
-              return Row(
-                children: [
-                  number(shown, current: true),
-                  Expanded(
-                    child: SliderTheme(
-                      data: SliderTheme.of(context).copyWith(
-                        trackHeight: 2,
-                        inactiveTrackColor: p.border,
-                        thumbShape: const RoundSliderThumbShape(
-                          enabledThumbRadius: 7,
-                          elevation: 0,
-                          pressedElevation: 0,
-                        ),
-                        overlayShape: const RoundSliderOverlayShape(overlayRadius: 18),
-                      ),
-                      child: Slider(
-                        min: 1,
-                        max: count < 2 ? 2 : count.toDouble(),
-                        value: shown.clamp(1, count < 2 ? 2 : count).toDouble(),
-                        semanticFormatterCallback: (v) => label(v.round()),
-                        onChanged: count < 2 ? null : (v) => target.value = v.round(),
-                        onChangeEnd: (v) {
-                          page.value = v.round();
-                          onGo(v.round());
-                          target.value = null;
-                        },
-                      ),
+    final low = isLow(context);
+    return BottomPanel(
+      maxWidth: low ? double.infinity : 560,
+      padding: low ? const EdgeInsets.fromLTRB(4, 4, 4, 4) : const EdgeInsets.fromLTRB(12, 12, 12, 10),
+      child: Directionality(
+        textDirection: TextDirection.rtl,
+        child: ListenableBuilder(
+          listenable: Listenable.merge([page, target]),
+          builder: (context, _) {
+            final shown = target.value ?? page.value;
+            return Row(
+              children: [
+                Tooltip(
+                  message: AppLocalizations.of(context).goToPage,
+                  child: Material(
+                    color: p.tonal,
+                    borderRadius: BorderRadius.circular(14),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: count <= first ? null : () => _ask(context),
+                      child: SizedBox(height: 40, child: Center(child: number(shown, current: true))),
                     ),
                   ),
-                  number(count),
-                ],
-              );
-            },
-          ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: SizedBox(
+                    height: 36,
+                    child: Slider(
+                      min: first.toDouble(),
+                      max: count <= first ? first + 1 : count.toDouble(),
+                      value: shown.clamp(first, count <= first ? first + 1 : count).toDouble(),
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      semanticFormatterCallback: (v) => label(v.round()),
+                      onChanged: count <= first ? null : (v) => target.value = v.round(),
+                      onChangeEnd: (v) {
+                        page.value = v.round();
+                        onGo(v.round());
+                        target.value = null;
+                      },
+                    ),
+                  ),
+                ),
+                number(count),
+              ],
+            );
+          },
         ),
       ),
     );
@@ -175,11 +191,13 @@ class _PageScrubState extends State<PageScrub> {
     final inset = scanInset(widget.fitWidth);
     return IgnorePointer(
       child: ColoredBox(
-        color: p.kitabDesk,
+        color: p.canvas,
         child: LayoutBuilder(
           builder: (context, box) {
+            final part = shownPart(widget.document, page);
             final size = scanSize(
               widget.document.pages[page - 1],
+              part,
               inset.deflateSize(box.biggest),
               fitWidth: widget.fitWidth,
             );
@@ -189,12 +207,17 @@ class _PageScrubState extends State<PageScrub> {
                 child: OverflowBox(
                   alignment: widget.fitWidth ? Alignment.topCenter : Alignment.center,
                   maxHeight: double.infinity,
-                  child: Container(
-                    width: size.width,
-                    height: size.height,
-                    foregroundDecoration: BoxDecoration(border: Border.all(color: p.border)),
-                    child: ScanColors(
-                      child: RawImage(image: picture, fit: BoxFit.fill),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(pageRadius),
+                    child: SizedBox(
+                      width: size.width,
+                      height: size.height,
+                      child: ScanColors(
+                        child: ShownPart(
+                          part: part,
+                          child: RawImage(image: picture, fit: BoxFit.fill),
+                        ),
+                      ),
                     ),
                   ),
                 ),

@@ -1,9 +1,12 @@
 import 'dart:async';
+import 'dart:ui' show Locale;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../l10n/gen/app_localizations.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/config/audio_hosts.dart';
+import '../../downloads/domain/entities/download_status.dart';
 import '../../downloads/presentation/downloads_providers.dart';
 import '../../lessons/domain/entities/lesson.dart';
 import '../../lessons/presentation/providers/lessons_providers.dart';
@@ -16,6 +19,7 @@ import '../domain/entities/playback.dart';
 import '../domain/repositories/audio_player_repository.dart';
 import '../domain/usecases/build_audio_track.dart';
 import '../../study/presentation/study_providers.dart';
+import 'stop_timer.dart';
 
 /// Set in main(); null in tests.
 final lessonNotificationProvider = Provider<LessonNotification?>((ref) => null);
@@ -42,10 +46,15 @@ class PlayerController extends Notifier<NowPlaying> implements RemoteControls {
 
   DateTime _lastSaving = DateTime.fromMillisecondsSinceEpoch(0);
 
+  DateTime _lastFeed = DateTime.fromMillisecondsSinceEpoch(0);
+
   bool _playing = false;
 
   /// A lesson is being loaded.
   bool _opening = false;
+
+  /// The lesson being opened was just deleted from the phone: playing it does not save it again.
+  bool _deleted = false;
 
   AudioPlayerRepository get _audio => ref.read(audioPlayerRepositoryProvider);
 
@@ -58,14 +67,22 @@ class PlayerController extends Notifier<NowPlaying> implements RemoteControls {
         if (DateTime.now().difference(_lastSave) >= AudioConfig.saveEvery) _save(pos);
         // The connection may be back.
         if (audio.playing && DateTime.now().difference(_lastSaving) >= AudioConfig.retrySaving) _saveAudio();
+        // The engine tells only once a second what it holds: asked sooner it would get more than it needs.
+        if (audio.playing &&
+            DateTime.now().difference(_lastFeed) >= AudioConfig.feedEvery &&
+            audio.buffered - pos < AudioConfig.runsLow) {
+          _feed();
+        }
       }),
       audio.stateStream.listen((s) {
         final playing = s.playing && s.phase != PlaybackPhase.completed;
         if (playing != _playing) {
           _playing = playing;
           if (!s.playing) _setStarts(false);
-          playing ? _saveAudio(started: true) : ref.read(downloadsProvider.notifier).stopSavingWhileListening();
+          playing ? _saveAudio(started: true) : ref.read(downloadsProvider.notifier).listeningPaused();
         }
+        // It waits for sound; its place stands still, so nothing else would tell.
+        if (s.playing && s.phase == PlaybackPhase.loading) _feed();
         if (!s.playing || s.phase == PlaybackPhase.completed) _save(audio.position);
         if (s.phase == PlaybackPhase.completed && s.playing) _onEnd();
       }),
@@ -80,6 +97,13 @@ class PlayerController extends Notifier<NowPlaying> implements RemoteControls {
       final lesson = state.lesson;
       if (on && lesson != null && ref.read(lockedByProvider(lesson.id)) != null) close();
     });
+    // The lesson that plays was deleted from the phone: it goes on over the internet. The engine would
+    // still look for the file, at the latest when the student jumps to another place.
+    ref.listen(downloadsProvider, (before, now) {
+      final id = state.lesson?.id;
+      if (state.failed || now.value == null || before?.value?[id] is! Downloaded) return;
+      if (now.value![id] is! Downloaded) unawaited(_reopen());
+    });
     ref.onDispose(() {
       for (final s in subs) {
         s.cancel();
@@ -88,9 +112,10 @@ class PlayerController extends Notifier<NowPlaying> implements RemoteControls {
     return const NowPlaying();
   }
 
+  /// While a lesson is being loaded the engine still tells the place of the one before.
   void _save(Duration position) {
     final lesson = state.lesson;
-    if (lesson == null) return;
+    if (lesson == null || _opening) return;
     _lastSave = DateTime.now();
     ref.read(progressProvider.notifier).record(lesson.id, position, _audio.duration ?? lesson.duration);
   }
@@ -103,9 +128,18 @@ class PlayerController extends Notifier<NowPlaying> implements RemoteControls {
     ref.read(downloadsProvider.notifier).saveWhileListening(lesson, started: started);
   }
 
+  /// A lesson whose download was stopped still has to be heard: a little more of it.
+  void _feed() {
+    final lesson = state.lesson;
+    if (lesson == null || state.failed) return;
+    _lastFeed = DateTime.now();
+    ref.read(downloadsProvider.notifier).feed(lesson);
+  }
+
   /// The lesson played to its end. It repeats only while the choice is to listen: with
   /// the kitab there is no such button.
   void _onEnd() {
+    if (ref.read(stopTimerProvider.notifier).stopsHere()) return;
     final lesson = state.lesson;
     final all = ref.read(lessonsProvider).value;
     final settings = ref.read(settingsProvider);
@@ -130,6 +164,8 @@ class PlayerController extends Notifier<NowPlaying> implements RemoteControls {
     _save(_audio.position); // remember the previous lesson's position first
     state = NowPlaying(lesson: lesson, starts: autoplay);
     _opening = true;
+    final saves = !_deleted;
+    _deleted = false;
 
     // Right after start-up the list of downloaded files may still be loading;
     // wait for it, or a downloaded lesson would be streamed.
@@ -139,14 +175,21 @@ class PlayerController extends Notifier<NowPlaying> implements RemoteControls {
     final localPath = downloads.localPath(lesson.id);
     final uri = localPath != null ? Uri.file(localPath) : await ref.read(downloadsRepositoryProvider).listenUri(lesson);
     if (state.lesson != lesson) return;
-    final track = ref.read(buildAudioTrackProvider)(lesson, uri);
+    final code = ref.read(settingsProvider).languageCode;
+    final t = lookupAppLocalizations(Locale(code));
+    final track = ref.read(buildAudioTrackProvider)(
+      lesson,
+      uri,
+      title: '${t.lessonN(lesson.number)} · ${lesson.kitab.nameIn(code)}',
+      teacher: t.teacher,
+    );
     final start = ref.read(resumePositionProvider)(ref.read(progressProvider), lesson.id, lesson.duration);
     try {
       await _audio.load(track, start: start);
       if (state.lesson != lesson) return;
       _opening = false;
       // Only now: the player's place comes first.
-      if (state.starts || _audio.playing) _saveAudio(started: true);
+      if (state.starts || _audio.playing) _saveAudio(started: saves);
       if (state.starts) {
         unawaited(_audio.play());
         state = NowPlaying(lesson: lesson);
@@ -157,6 +200,16 @@ class PlayerController extends Notifier<NowPlaying> implements RemoteControls {
       if (localPath == null) unawaited(ref.read(audioHostsProvider).refresh());
       if (state.lesson == lesson) state = NowPlaying(lesson: lesson, failed: true);
     }
+  }
+
+  /// The same lesson from the same place, playing or paused as it was.
+  Future<void> _reopen() async {
+    final lesson = state.lesson!;
+    final plays = _audio.playing || state.starts;
+    _save(_audio.position);
+    state = const NowPlaying();
+    _deleted = true;
+    await open(lesson, autoplay: plays);
   }
 
   Future<void> retry() async {
@@ -170,7 +223,8 @@ class PlayerController extends Notifier<NowPlaying> implements RemoteControls {
   @override
   Future<void> close() async {
     _save(_audio.position);
-    ref.read(downloadsProvider.notifier).stopSavingWhileListening();
+    ref.read(downloadsProvider.notifier).listeningPaused();
+    ref.read(stopTimerProvider.notifier).choose(const StopAfter.off());
     state = const NowPlaying();
     await _audio.stop();
   }
@@ -184,7 +238,16 @@ class PlayerController extends Notifier<NowPlaying> implements RemoteControls {
     if (state.failed) return retry();
     if (_opening) _setStarts(!state.starts);
     if (_audio.playing) return _audio.pause();
-    if (!_opening) await _audio.play();
+    if (_opening) return;
+    // Played to its end: play hears it again from the start.
+    if (ref.read(playbackStateProvider).value?.phase == PlaybackPhase.completed) await _audio.seek(Duration.zero);
+    await _audio.play();
+  }
+
+  /// [lesson] is to be heard now, whether it is loaded or not.
+  Future<void> play(Lesson lesson) async {
+    if (state.lesson != lesson || state.failed) return open(lesson);
+    if (!(ref.read(playbackStateProvider).value?.playing ?? false)) await togglePlay();
   }
 
   @override

@@ -66,6 +66,9 @@ class JustAudioPlayerRepository implements AudioPlayerRepository {
   Duration get position => _stopped ? _lastPosition : _player.position;
 
   @override
+  Duration get buffered => _player.bufferedPosition;
+
+  @override
   Duration? get duration => _player.duration;
 
   @override
@@ -125,6 +128,9 @@ class JustAudioPlayerRepository implements AudioPlayerRepository {
 
   @override
   Future<void> setSpeed(double speed) => _player.setSpeed(speed);
+
+  @override
+  Future<void> setVolume(double volume) => _player.setVolume(volume);
 
   @override
   Future<void> dispose() async {

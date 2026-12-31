@@ -1,9 +1,9 @@
 The fonts in this folder are licensed under the SIL Open Font License, Version 1.1
 (https://openfontlicense.org):
 
-- Tajawal: Copyright 2018 The Tajawal Project Authors (https://github.com/googlefonts/tajawal)
+- Almarai: Copyright 2019 The Almarai Project Authors (https://github.com/JuergenWillrodt/Almarai)
 - Amiri: Copyright 2010-2022 The Amiri Project Authors (https://github.com/aliftype/amiri)
-- Noto Naskh Arabic: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic)
+- Noto Sans Ethiopic: Copyright 2022 The Noto Project Authors (https://github.com/notofonts/ethiopic),
+  static instances of the variable font, subset to the Ethiopic letters and basic punctuation
 
-They are used unmodified for the app's interface (Tajawal), tafsir text (Noto Naskh Arabic)
-and tafsir headings (Amiri).
+AppIcons.ttf holds the app's own icons (tools/make-icons.py); the "10" in two of them is from Almarai.

@@ -5,6 +5,10 @@ String formatDuration(Duration d) {
   return h > 0 ? '$h:${two(m)}:${two(s)}' : '${two(m)}:${two(s)}';
 }
 
+/// What is left of a lesson, in begun minutes: never "0 minutes left". From [Duration.zero], how long it is, so that
+/// both always agree.
+int minutesLeft(Duration at, Duration total) => ((total - at).inSeconds / 60).ceil().clamp(1, 9999);
+
 String formatMegabytes(int bytes) => (bytes / (1024 * 1024)).toStringAsFixed(1);
 
 /// "02:13 / 38:21" that keeps its order inside right-to-left text (Arabic):

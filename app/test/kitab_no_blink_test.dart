@@ -17,10 +17,13 @@ import 'package:aqeedah/features/player/presentation/pages/lesson_page.dart';
 import 'package:aqeedah/features/player/presentation/player_providers.dart';
 import 'package:aqeedah/features/player/presentation/widgets/kitab_view.dart';
 import 'package:aqeedah/features/player/presentation/widgets/player_panel.dart';
+import 'package:aqeedah/features/player/presentation/widgets/scan_page.dart';
 import 'package:aqeedah/l10n/gen/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-const _kitab = Kitab(number: 0, id: 'ubudiyyah', title: 'العبودية');
+import 'kitab_media.dart';
+
+const _kitab = Kitab(number: 0, id: 'ubudiyyah', title: 'العبودية', pdfBytes: 2435146);
 
 Lesson _lesson(int n, int page) => Lesson(
   kitab: _kitab,
@@ -65,6 +68,7 @@ class _NoDownloads extends DownloadsController {
 /// Uses the real kitab, frame by frame: the drawn page must never go blank, be redrawn
 /// or jump while focus mode opens and closes.
 void main() {
+  setUpAll(useKitabs);
   testWidgets('opening a dars and focus mode never blink', (tester) async {
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       const MethodChannel('plugins.flutter.io/path_provider'),
@@ -127,8 +131,14 @@ void main() {
       final image = drawn();
       expect(image, isNotNull);
 
-      Rect page() => tester.getRect(scan.first);
+      Rect page() => tester.getRect(find.byType(ShownPart).first);
+      double corner() {
+        final paper = find.ancestor(of: scan.first, matching: find.byType(ClipRRect)).first;
+        return (tester.widget<ClipRRect>(paper).borderRadius as BorderRadius).topLeft.x;
+      }
+
       final normal = page();
+      expect(corner(), pageRadius);
       final panel = tester.getRect(find.byType(PlayerPanel));
       expect(panel.bottom, size.height / 2);
 
@@ -150,6 +160,7 @@ void main() {
         } else {
           expect(last, normal);
         }
+        expect(corner(), open ? 0 : pageRadius);
       }
     }
   });

@@ -28,8 +28,11 @@ made = {
     'thalatha': title(A + 'thalatha.webp', (20, 112, 350, 178), (24, 78, 112), False),
     'ubudiyyah': title(A + 'ubudiyyah.webp', (90, 84, 350, 185), (30, 53, 92), True),
     'usul-sunnah': title(A + 'usul-sunnah.webp', (65, 140, 385, 318), (106, 33, 45), True),
-    'wasitiyya': title(A + 'wasitiyya.webp', (40, 155, 440, 268), (122, 70, 28), False),
+    'wasitiyya': title(A + 'wasitiyya.webp', (40, 95, 440, 268), (122, 70, 28), False),
     'barbahari': title(A + 'barbahari.webp', (66, 66, 396, 201), (98, 42, 18), True),
+    'jahiliya': title(A + 'jahiliya.webp', (50, 100, 376, 182), (118, 26, 24), True),
+    'fath-majeed': title(A + 'fath-majeed.webp', (90, 255, 370, 425), (84, 46, 71), True, 380),
+    'tahawiya': title(A + 'tahawiya.webp', (140, 225, 345, 305), (44, 70, 50), True, 330),
 }
 p = Image.open(A + 'shubuhat.webp').convert('RGB').crop((0, 0, 480, 420)).resize((SIDE, 630), Image.LANCZOS)   # an ornate cover: as it is
 o = Image.new('RGB', (SIDE, SIDE), (48, 34, 28)); o.paste(p, (0, 45)); made['shubuhat'] = o
@@ -43,6 +46,6 @@ body{{margin:0;width:720px;height:720px;background:#5E241D;color:#DDBB86;font:92
     o = Image.open(f'{t}/a.png').convert('RGB').crop((0, 0, SIDE, SIDE))
 made[f'{H}/Raheeq/app/assets/brand/now_playing.webp'] = o
 for k, im in made.items(): im.save(k if '/' in k else f'{H}/Aqeedah/app/assets/now/{k}.webp', quality=84)
-sheet = Image.new('RGB', (9 * 250, 110))
+sheet = Image.new('RGB', (len(made) * 250, 110))
 for i, im in enumerate(made.values()): sheet.paste(im.crop((0, 207, 720, 513)).resize((245, 104)), (i * 250, 3))
 sheet.save(os.environ.get('SHEET', 'now.png'))

@@ -23,12 +23,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String pageN(int page) {
-    return 'Page $page';
+  String lessonsFromTo(int from, int to) {
+    return 'Lessons $from–$to';
   }
 
   @override
-  String get continueListening => 'Continue listening';
+  String pageN(int page) {
+    return 'Page $page';
+  }
 
   @override
   String completedCount(int done, int total) {
@@ -113,7 +115,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeLight => 'Light';
 
   @override
-  String get themeSepia => 'Paper';
+  String get themeSepia => 'Cream';
 
   @override
   String get themeDark => 'Dark';
@@ -121,11 +123,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String megabytes(String mb) {
     return '$mb MB';
-  }
-
-  @override
-  String storageUsed(String mb) {
-    return 'Downloads: $mb MB';
   }
 
   @override
@@ -138,9 +135,6 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get nowPlaying => 'Now playing';
 
   @override
   String get paused => 'Paused';
@@ -166,10 +160,50 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lessonExplains => 'The lesson that explains this page';
 
   @override
+  String get notInAudio => 'This page isn\'t read in any lesson';
+
+  @override
   String get stepByStep => 'Step by step';
 
   @override
   String get stepByStepHelp => 'Lessons open in order';
+
+  @override
+  String get keepAwake => 'Keep the screen on';
+
+  @override
+  String get keepAwakeHelp => 'While you are in a lesson';
+
+  @override
+  String get order => 'Order';
+
+  @override
+  String get orderByLessons => 'Number of lessons';
+
+  @override
+  String get orderDefault => 'Default';
+
+  @override
+  String get orderByLevel => 'Level (beginner to advanced)';
+
+  @override
+  String get orderOwn => 'My order';
+
+  @override
+  String get showAsList => 'Show as a list';
+
+  @override
+  String get showCovers => 'Show the covers';
+
+  @override
+  String get moveHint => 'Press and hold a kitab to move it';
+
+  @override
+  String get bookmarksHelp =>
+      'To keep your place, tap this sign inside a lesson.';
+
+  @override
+  String get madeBy => 'Prepared by';
 
   @override
   String get dailyReminder => 'Reminder';
@@ -179,15 +213,20 @@ class AppLocalizationsEn extends AppLocalizations {
       'Notifications are off for this app. Turn them on in the phone\'s settings.';
 
   @override
+  String get reminderOff => 'Turn off this reminder';
+
+  @override
+  String reminderTogether(String kitab) {
+    return '$kitab is at the same time: one notification comes for both.';
+  }
+
+  @override
   String get reminderTitle => 'Time for your lesson';
 
   @override
   String reminderNext(int n) {
     return 'Lesson $n is waiting for you';
   }
-
-  @override
-  String get upNext => 'Up next';
 
   @override
   String finishFirst(int n) {
@@ -211,4 +250,159 @@ class AppLocalizationsEn extends AppLocalizations {
   String freeSpace(String gb) {
     return '$gb GB free';
   }
+
+  @override
+  String get stopDownload => 'Stop download';
+
+  @override
+  String nextUp(int n) {
+    return 'Next: lesson $n';
+  }
+
+  @override
+  String get bookmarks => 'Bookmarks';
+
+  @override
+  String get addBookmark => 'Bookmark';
+
+  @override
+  String get bookmarkSaved => 'Bookmark saved';
+
+  @override
+  String get noBookmarks => 'No bookmarks';
+
+  @override
+  String get deleteBookmark => 'Delete bookmark';
+
+  @override
+  String get bookmarkDeleted => 'Bookmark deleted';
+
+  @override
+  String get note => 'Note';
+
+  @override
+  String get writeNote => 'Write a note';
+
+  @override
+  String get noteHint => 'What did you learn here?';
+
+  @override
+  String get goToPage => 'Go to page';
+
+  @override
+  String get go => 'Go';
+
+  @override
+  String get orderChanged => 'Order changed';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String kitabDownloadNote(String mb) {
+    return 'This kitab is downloaded once ($mb MB), then it opens without internet.';
+  }
+
+  @override
+  String get downloadKitab => 'Download the kitab';
+
+  @override
+  String get kitabDone => 'Alhamdulillah, you finished the kitab';
+
+  @override
+  String get otherKitab => 'Choose another kitab';
+
+  @override
+  String get lastLessonReached => 'You reached the last lesson';
+
+  @override
+  String lessonsLeft(String list) {
+    return 'Not finished yet: lessons $list';
+  }
+
+  @override
+  String finishLesson(int n) {
+    return 'Finish lesson $n';
+  }
+
+  @override
+  String get listSep => ', ';
+
+  @override
+  String continueLesson(int n) {
+    return 'Continue lesson $n';
+  }
+
+  @override
+  String startLesson(int n) {
+    return 'Start lesson $n';
+  }
+
+  @override
+  String minutesLeft(int m) {
+    return '$m min left';
+  }
+
+  @override
+  String get heard => 'Listened';
+
+  @override
+  String gigabytes(String gb) {
+    return '$gb GB';
+  }
+
+  @override
+  String get repeat => 'Repeat';
+
+  @override
+  String get bookmark => 'Bookmark';
+
+  @override
+  String get stopTimer => 'Timer';
+
+  @override
+  String get stopTimerHelp => 'When the sound stops by itself';
+
+  @override
+  String get stopNever => 'Off';
+
+  @override
+  String get stopWithLesson => 'When this lesson ends';
+
+  @override
+  String get stopAtEnd => 'At the end';
+
+  @override
+  String get search => 'Search';
+
+  @override
+  String get searchHint => 'Topic, lesson or page';
+
+  @override
+  String get searchNumbers => 'Lesson or page';
+
+  @override
+  String get nothingFound => 'Nothing found.';
+
+  @override
+  String get searchHelp =>
+      'Try a lesson number, a page number, or the name of the topic in Arabic.';
+
+  @override
+  String get continueLearning => 'Continue learning';
+
+  @override
+  String get nowPlaying => 'Now playing';
+
+  @override
+  String get otherStarted => 'Others you started';
+
+  @override
+  String get allKutub => 'All kitabs';
+
+  @override
+  String get welcome => 'Welcome';
+
+  @override
+  String get welcomeHint => 'Tap the kitab you want to listen to.';
 }

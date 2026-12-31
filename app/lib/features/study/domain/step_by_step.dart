@@ -28,7 +28,7 @@ class StepByStep {
 }
 
 /// The lesson to study now: the last one opened while it is unfinished, else the one
-/// after it, else the first one never finished. With [inOrder] (step by step): the first
+/// after it, else the first one not finished in the kitabs that follow, then in any. With [inOrder] (step by step): the first
 /// one not finished in the kitab last opened.
 class NextLesson {
   const NextLesson([this._adjacent = const AdjacentLesson()]);
@@ -47,6 +47,21 @@ class NextLesson {
       final after = _adjacent(all, last, 1);
       if (after != null && unfinished(after)) return after;
     }
-    return all.where(unfinished).firstOrNull ?? last ?? all.first;
+    // The kitab is finished: on with the ones after it, and only then with those before.
+    final on = last == null ? null : all.skip(all.indexOf(last)).where(unfinished).firstOrNull;
+    return on ?? all.where(unfinished).firstOrNull ?? last ?? all.first;
+  }
+
+  /// The same within one kitab ([lessons]), whatever was listened to in the others: on from the lesson opened or
+  /// heard last here. Null when the kitab is finished.
+  Lesson? inKitab(List<Lesson> lessons, ListeningProgress progress, {bool inOrder = false}) {
+    bool unfinished(Lesson l) => !progress.completed.contains(l.id);
+    if (!inOrder) {
+      final latest = progress.latestOf({for (final l in lessons) l.id});
+      final from = lessons.lastIndexWhere((l) => latest == null ? !unfinished(l) : l.id == latest);
+      final ahead = from < 0 ? null : lessons.skip(from).where(unfinished).firstOrNull;
+      if (ahead != null) return ahead;
+    }
+    return lessons.where(unfinished).firstOrNull;
   }
 }

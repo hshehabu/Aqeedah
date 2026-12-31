@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/storage/preferences_provider.dart';
+import '../../reminder/domain/reminder.dart';
 import '../data/settings_repository_impl.dart';
 import '../domain/entities/app_settings.dart';
 import '../domain/repositories/settings_repository.dart';
@@ -29,8 +30,19 @@ class SettingsController extends Notifier<AppSettings> {
 
   void setStepByStep(bool on) => _update(state.copyWith(stepByStep: on));
 
-  void setReminder({bool? on, int? minutes, Set<int>? days}) =>
-      _update(state.copyWith(reminderOn: on, reminderMinutes: minutes, reminderDays: days));
+  void setKeepAwake(bool on) => _update(state.copyWith(keepAwake: on));
+
+  /// Empty: back to the order of study.
+  void setKitabOrder(List<int> kutub) => _update(state.copyWith(kitabOrder: List.unmodifiable(kutub)));
+
+  void setKitabList(bool on) => _update(state.copyWith(kitabList: on));
+
+  /// The reminder of [kitab]; null turns it off.
+  void setReminder(int kitab, Reminder? reminder) {
+    final all = {...state.reminders}..remove(kitab);
+    if (reminder != null) all[kitab] = reminder;
+    _update(state.copyWith(reminders: all));
+  }
 
   void _update(AppSettings next) {
     state = next;
