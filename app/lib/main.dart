@@ -16,6 +16,7 @@ import 'features/reminder/presentation/reminder_providers.dart';
 import 'features/player/data/lesson_notification.dart';
 import 'features/player/presentation/player_providers.dart';
 import 'features/player/presentation/widgets/kitab_view.dart';
+import 'features/updates/whats_new.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -32,6 +33,7 @@ Future<void> main() async {
     reminder.init(), // and whether a tap on the reminder opened the app
     KitabFiles.init(), // where the downloaded kitabs are
   ).wait;
+  final news = WhatsNew.due(preferences);
 
   final hosts = AudioHosts(preferences);
   runApp(
@@ -43,7 +45,7 @@ Future<void> main() async {
         reminderNotificationsProvider.overrideWithValue(reminder),
         lessonsRepositoryProvider.overrideWithValue(lessons),
       ],
-      child: const AqeedahApp(),
+      child: AqeedahApp(news: news),
     ),
   );
   unawaited(hosts.refreshAtStart()); // the remembered addresses are used meanwhile

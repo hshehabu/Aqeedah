@@ -395,4 +395,45 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get welcomeHint => 'ማዳመጥ የሚፈልጉትን ኪታብ ይንኩ።';
+
+  @override
+  String get updateOffered => 'አዲስ እትም ወጥቷል';
+
+  @override
+  String get updateNow => 'አዘምን';
+
+  @override
+  String get updateDownloading => 'አዲሱ እትም እየወረደ ነው';
+
+  @override
+  String get updateReady => 'አዲሱ እትም ዝግጁ ነው';
+
+  @override
+  String get updateRestart => 'እንደገና ክፈት';
+
+  @override
+  String updateDaysLeft(int n) {
+    return 'ለማዘመን $n ቀን ቀርቷል';
+  }
+
+  @override
+  String get updateRequired => 'ለመቀጠል መተግበሪያውን ያዘምኑ';
+
+  @override
+  String get updateKeeps => 'የደረሱበት ቦታና የወረዱት ክፍሎች አይጠፉም።';
+
+  @override
+  String get whatsNew => 'ምን አዲስ ነገር አለ?';
+
+  @override
+  String get newSearch => 'በረጅም ኪታቦች ውስጥ በርዕስ፣ በክፍል ወይም በገጽ ይፈልጉ';
+
+  @override
+  String get newStarted => 'የጀመሯቸው ኪታቦች በመነሻ ገጹ ላይ ይታያሉ';
+
+  @override
+  String get newUpdates => 'አዲስ እትም ሲወጣ እዚሁ ይነገርዎታል';
+
+  @override
+  String get understood => 'እሺ';
 }

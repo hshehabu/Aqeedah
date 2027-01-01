@@ -45,7 +45,16 @@ abstract final class AppInfo {
   static const maker = 'Ihya Apps';
 
   /// The same as in pubspec.yaml (a test compares them).
-  static const version = '1.8.2';
+  static const version = '1.9.0';
+}
+
+abstract final class UpdateConfig {
+  /// Which versions of every app are the latest, and which are too old (see UpdateNotice). It lives in the basmah
+  /// repo, public/updates.json.
+  static const file = 'https://basmah-org.vercel.app/updates.json';
+
+  /// This app's entry in [file].
+  static const key = AudioConfig.hostsKey;
 }
 
 abstract final class ContentConfig {

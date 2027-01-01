@@ -114,5 +114,18 @@
   "otherStarted": "ሌሎች የጀመሯቸው",
   "allKutub": "ሁሉም ኪታቦች",
   "welcome": "እንኳን ደህና መጡ",
-  "welcomeHint": "ማዳመጥ የሚፈልጉትን ኪታብ ይንኩ።"
+  "welcomeHint": "ማዳመጥ የሚፈልጉትን ኪታብ ይንኩ።",
+  "updateOffered": "አዲስ እትም ወጥቷል",
+  "updateNow": "አዘምን",
+  "updateDownloading": "አዲሱ እትም እየወረደ ነው",
+  "updateReady": "አዲሱ እትም ዝግጁ ነው",
+  "updateRestart": "እንደገና ክፈት",
+  "updateDaysLeft": "ለማዘመን {n} ቀን ቀርቷል",
+  "updateRequired": "ለመቀጠል መተግበሪያውን ያዘምኑ",
+  "updateKeeps": "የደረሱበት ቦታና የወረዱት ክፍሎች አይጠፉም።",
+  "whatsNew": "ምን አዲስ ነገር አለ?",
+  "newSearch": "በረጅም ኪታቦች ውስጥ በርዕስ፣ በክፍል ወይም በገጽ ይፈልጉ",
+  "newStarted": "የጀመሯቸው ኪታቦች በመነሻ ገጹ ላይ ይታያሉ",
+  "newUpdates": "አዲስ እትም ሲወጣ እዚሁ ይነገርዎታል",
+  "understood": "እሺ"
 }

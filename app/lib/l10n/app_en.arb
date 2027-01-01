@@ -270,5 +270,25 @@
   "otherStarted": "Others you started",
   "allKutub": "All kitabs",
   "welcome": "Welcome",
-  "welcomeHint": "Tap the kitab you want to listen to."
+  "welcomeHint": "Tap the kitab you want to listen to.",
+  "updateOffered": "A new version is ready",
+  "updateNow": "Update",
+  "updateDownloading": "Downloading the new version",
+  "updateReady": "The new version is downloaded",
+  "updateRestart": "Restart",
+  "updateDaysLeft": "{n, plural, =1{1 day left to update} other{{n} days left to update}}",
+  "@updateDaysLeft": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "updateRequired": "Update the app to continue",
+  "updateKeeps": "Your progress and downloaded lessons stay.",
+  "whatsNew": "What's new",
+  "newSearch": "Search the long kitabs by topic, lesson or page",
+  "newStarted": "The kitabs you started are on the home page",
+  "newUpdates": "You are told here when a new version is out",
+  "understood": "OK"
 }

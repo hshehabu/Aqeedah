@@ -1,5 +1,9 @@
 package com.muhammedzain.aqeedah
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
 import android.os.Environment
 import android.view.WindowManager
 import com.ryanheise.audioservice.AudioServiceActivity
@@ -15,11 +19,45 @@ class MainActivity : AudioServiceActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "dars/storage").setMethodCallHandler { call, result ->
             if (call.method == "places") result.success(places()) else result.notImplemented()
         }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "dars/app").setMethodCallHandler { call, result ->
+            when (call.method) {
+                "installed" -> result.success(installed())
+                "openStore" -> result.success(openStore())
+                else -> result.notImplemented()
+            }
+        }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "dars/screen").setMethodCallHandler { call, result ->
             if (call.method != "keepOn") return@setMethodCallHandler result.notImplemented()
             val flag = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
             if (call.arguments == true) window.addFlags(flag) else window.clearFlags(flag)
             result.success(null)
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun installed(): Map<String, Any> {
+        val about = packageManager.getPackageInfo(packageName, 0)
+        val source = if (Build.VERSION.SDK_INT >= 30) {
+            packageManager.getInstallSourceInfo(packageName).installingPackageName
+        } else {
+            packageManager.getInstallerPackageName(packageName)
+        }
+        return mapOf("code" to about.versionCode, "fromPlay" to (source == PLAY))
+    }
+
+    // This app's page in Google Play, or in the browser where there is no Play.
+    private fun openStore(): Boolean {
+        val pages = listOf(
+            Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$packageName")).setPackage(PLAY),
+            Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=$packageName")),
+        )
+        return pages.any {
+            try {
+                startActivity(it)
+                true
+            } catch (_: ActivityNotFoundException) {
+                false
+            }
         }
     }
 
@@ -32,5 +70,9 @@ class MainActivity : AudioServiceActivity() {
         Environment.isExternalStorageRemovable(dir)
     } catch (_: IllegalArgumentException) {
         false
+    }
+
+    private companion object {
+        const val PLAY = "com.android.vending"
     }
 }

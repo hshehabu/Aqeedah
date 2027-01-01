@@ -17,6 +17,7 @@ import '../../../player/presentation/player_providers.dart';
 import '../../../player/presentation/widgets/mini_player.dart';
 import '../../../settings/presentation/pages/settings_page.dart';
 import '../../../study/presentation/study_providers.dart';
+import '../../../updates/update_card.dart';
 import '../providers/lessons_providers.dart';
 import '../widgets/continue_card.dart';
 import '../widgets/others_row.dart';
@@ -102,6 +103,10 @@ class _HomePageState extends ConsumerState<HomePage> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
+                                Padding(
+                                  padding: EdgeInsets.symmetric(horizontal: side),
+                                  child: const UpdateCard(),
+                                ),
                                 Padding(
                                   padding: EdgeInsets.symmetric(horizontal: side),
                                   child: goingOn.isEmpty
